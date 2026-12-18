@@ -111,12 +111,11 @@ export default function EchoHeroCard({ pattern }: { pattern: EnrichedPattern }) 
         <article className="evidence-card p-4 sm:p-7 hover:border-signal-primary/30">
         {/* Header */}
         <div className="flex flex-col items-start gap-3 mb-5 sm:flex-row sm:items-center sm:justify-between">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold uppercase tracking-[0.16em] text-signal-secondary">
-            <span className="w-1.5 h-1.5 rounded-full bg-signal-secondary" />
+          <span className="text-sm text-ink-500">
             {isEnglish ? 'Featured echo' : '주요 패턴'}
           </span>
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-ink-500">
+            <span className="text-xs text-ink-500">
               {catLabel(pattern.echoCategory, isEnglish)}
             </span>
             <span
@@ -129,16 +128,16 @@ export default function EchoHeroCard({ pattern }: { pattern: EnrichedPattern }) 
         </div>
 
         {/* What is being echoed */}
-        <h3 className="text-lg sm:text-2xl font-bold text-ink-100 leading-snug mb-5">
+        <h3 className="text-lg sm:text-2xl font-semibold text-ink-100 leading-snug mb-5">
           {pattern.echoTitle || pattern.topic}
         </h3>
 
         {/* Before / after — the echo, made unmistakable */}
-        <div className="grid gap-3 sm:grid-cols-[1fr_auto_1fr] sm:gap-4 items-stretch">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:gap-4 items-stretch">
           {/* Global origin */}
-          <div className="rounded-xl border border-ink-800/70 bg-ink-950/50 p-4 sm:p-5">
+          <div className="min-w-0 rounded-md border border-ink-800/70 bg-ink-950/50 p-4 sm:p-5">
             <div className="flex items-center justify-between gap-2 mb-3">
-              <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-signal-secondary">
+              <span className="shrink-0 text-xs text-ink-400">
                 {isEnglish ? 'Global origin' : '글로벌 기원'}
               </span>
               <span className="min-w-0 text-xs font-mono text-ink-600 truncate">{pattern.echoOrigin.join(' · ') || '—'}</span>
@@ -150,17 +149,17 @@ export default function EchoHeroCard({ pattern }: { pattern: EnrichedPattern }) 
 
           {/* Connector */}
           <div className="flex sm:flex-col items-center justify-center gap-1.5">
-            <div className="hidden sm:block w-px flex-1 bg-gradient-to-b from-transparent to-signal-secondary/30" />
-            <span className="px-2.5 py-1 rounded-full border border-signal-secondary/40 bg-signal-secondary/10 text-signal-secondary text-[10px] font-mono font-bold uppercase tracking-[0.15em] whitespace-nowrap">
-              {isEnglish ? 'echoed' : '반향'}
+            <div className="hidden sm:block w-px flex-1 bg-ink-800" />
+            <span className="text-xs text-ink-500 whitespace-nowrap">
+              {isEnglish ? 'echoed in' : '반향'}
             </span>
-            <div className="hidden sm:block w-px flex-1 bg-gradient-to-t from-transparent to-signal-primary/30" />
+            <div className="hidden sm:block w-px flex-1 bg-ink-800" />
           </div>
 
           {/* Korean echo */}
-          <div className="rounded-xl border border-signal-primary/25 bg-signal-primary/[0.04] p-4 sm:p-5">
+          <div className="min-w-0 rounded-md border border-ink-700/70 bg-ink-950/50 p-4 sm:p-5">
             <div className="flex items-center justify-between gap-2 mb-3">
-              <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-signal-primary">
+              <span className="shrink-0 text-xs text-ink-400">
                 {isEnglish ? 'Korean echo' : '한국의 패턴'}
               </span>
               <span className="min-w-0 text-xs font-mono text-ink-600 truncate">{pattern.koreanAgency[0] ?? '—'}</span>
@@ -183,13 +182,13 @@ export default function EchoHeroCard({ pattern }: { pattern: EnrichedPattern }) 
 
         {/* Why this counts as an echo — the triangulation */}
         <div className="mt-5 pt-4 border-t border-ink-900/60">
-          <div className="text-[11px] font-mono uppercase tracking-wider text-ink-600 mb-2.5">
+          <div className="text-xs text-ink-500 mb-2.5">
             {isEnglish ? 'Why this counts as an echo' : '왜 패턴으로 보는가'}
           </div>
           <div className="grid gap-2 sm:grid-cols-3">
             {dims.map(d => (
-              <div key={d.key} className="rounded-lg border border-ink-800/60 bg-ink-900/30 p-2.5" title={d.full}>
-                <div className="text-[11px] font-mono uppercase tracking-wider text-ink-600 mb-1.5">{d.label}</div>
+              <div key={d.key} className="rounded-md border border-ink-800/60 bg-ink-900/30 p-2.5" title={d.full}>
+                <div className="text-xs text-ink-500 mb-1.5">{d.label}</div>
                 <span className={`inline-block text-xs font-medium px-1.5 py-0.5 rounded border ${dimColor(d.value)}`}>
                   {d.short}
                 </span>
@@ -198,7 +197,7 @@ export default function EchoHeroCard({ pattern }: { pattern: EnrichedPattern }) 
           </div>
           {mechanism && (
             <p className="mt-2.5 text-xs leading-relaxed">
-              <span className="font-mono uppercase tracking-wider text-ink-600 mr-1.5">
+              <span className="text-ink-500 mr-1.5">
                 {isEnglish ? 'How it travelled' : '전파 경로'}
               </span>
               <span className="text-ink-400">{mechanism}</span>
@@ -228,7 +227,7 @@ export default function EchoHeroCard({ pattern }: { pattern: EnrichedPattern }) 
       {/* Exact primary sources — clickable, live, with archived fallback */}
       {sources.length > 0 && (
         <div className="mt-2.5 px-1 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-mono leading-relaxed">
-          <span className="inline-flex items-center gap-1.5 text-ink-600 uppercase tracking-wider">
+          <span className="inline-flex items-center gap-1.5 font-sans text-ink-500">
             <ExternalLink className="w-3 h-3" />
             {isEnglish ? 'Primary sources' : '1차 출처'}
           </span>

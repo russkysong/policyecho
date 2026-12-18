@@ -374,6 +374,29 @@
     border-color: #5cccfb;
   }
 
+  /* Editorial — high-contrast ink on paper, squared, no glow */
+  .btn-editorial {
+    background: var(--text-primary);
+    border-color: var(--text-primary);
+    color: var(--ink-950);
+    border-radius: 6px;
+    font-weight: 600;
+  }
+  .btn-editorial:hover {
+    background: #ffffff;
+    border-color: #ffffff;
+  }
+  .btn-editorial-outline {
+    background: transparent;
+    border-color: rgba(148, 163, 184, 0.35);
+    color: var(--text-primary);
+    border-radius: 6px;
+    font-weight: 500;
+  }
+  .btn-editorial-outline:hover {
+    border-color: rgba(226, 232, 240, 0.7);
+  }
+
   .btn-danger {
     background: var(--signal-danger);
     border-color: var(--signal-danger);
