@@ -73,7 +73,7 @@ export function extractLawRefs(text: string): string[] {
 }
 
 /**
- * Known stable `lsId` deep-links curated from the corpus (see SOURCES.md).
+ * Known stable `lsId` deep-links curated from the corpus (see docs/SOURCES.md).
  * Prefer these over search-query URLs — `lsId` survives title renames better than
  * fabricated `lsiSeq` values, and better than empty search hubs.
  * Keys are normalized (spaces stripped) Korean short titles + common aliases.

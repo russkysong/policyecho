@@ -12,7 +12,7 @@ const archiveMap = sourceArchives as Record<string, string>;
 /**
  * Only non-exact entries. An empty `{}` (current default after 2026-07-27 remaps)
  * means every archived link is an **exact** URL capture — mark a row `"adjacent"`
- * only for intentional topic-fallback snapshots (see SOURCES.md).
+ * only for intentional topic-fallback snapshots (see docs/SOURCES.md).
  */
 const archiveMatchMap = sourceArchiveMatch as Record<string, 'adjacent'>;
 

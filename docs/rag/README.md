@@ -15,7 +15,7 @@ Add evidence-grounded Q&A/FAQ over curated policy echo patterns. The system shou
 - `data/pattern-vectors.json`: precomputed multilingual e5 vectors.
 - `data/semantic-similarities.json`: semantic similarity records.
 - `data/source-archives.json`: source archive metadata.
-- `SOURCES.md`: source list and verification status.
+- `docs/SOURCES.md`: source list and verification status.
 - `lib/semantic-search.ts`: in-browser semantic search over pattern vectors.
 - `stages/01_discovery/output/*`: verification and reverify outputs.
 

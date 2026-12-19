@@ -1,7 +1,7 @@
 # Project Constitution — PolicyEcho
 
 Product law. If a task, stage, or experiment conflicts with this file, this file wins.
-Agents operate by the local `AGENTS.md` (kept out of the public repo). [`CONTEXT.md`](CONTEXT.md) is routing.
+Agents operate by the local `AGENTS.md` (kept out of the public repo).
 
 ## 1. Purpose
 
@@ -33,9 +33,8 @@ implementation, (3) demonstrable overlap in primary texts — both ends live URL
 
 | File | Role | Who edits |
 |------|------|-----------|
-| `CONSTITUTION.md` | Product law | Human |
+| `docs/CONSTITUTION.md` | Product law | Human |
 | `AGENTS.md` (local only) | Operating rules | Human |
-| `CONTEXT.md` | Task routing | Human |
 | `scripts/eval/autoresearch_eval.py` | Frozen metric (`npm test`) | Nobody in the loop |
 
 ## No-disclaimer rule (absolute, owner, 2026-10-13)

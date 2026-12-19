@@ -5,7 +5,7 @@
 | Read first | Ignore unless asked |
 | --- | --- |
 | `README.md` | `scripts/` |
-| `CONTEXT.md` | `stages/` |
+| `docs/CONSTITUTION.md` | `stages/` |
 | `app/` | `_config/` |
 | `components/` | |
 | `lib/` | |
@@ -218,7 +218,7 @@ This is a **source-first, evidence-based** project. Every pattern requires:
 - Date range
 - Keyword taxonomy
 
-See `SOURCES.md` for current source list and verification status.
+See `docs/SOURCES.md` for current source list and verification status.
 
 ---
 
