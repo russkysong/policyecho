@@ -11,7 +11,7 @@ function siteBibtex(): string {
   return `@misc{policyecho,
   title        = {PolicyEcho: Soft-law to Korean-law Forensic Echo Tracker},
   author       = {{russkysong}},
-  howpublished = {\\url{https://policyecho.pages.dev/}},
+  howpublished = {\\url{https://policyecho.russkysong.com/}},
   year         = {2026},
   note         = {Curated echo patterns with primary sources; hypotheses, not causation}
 }`;
@@ -24,7 +24,7 @@ function patternBibtex(id: string, title: string, year?: string): string {
   return `@misc{${key},
   title        = {${safeTitle}},
   author       = {{PolicyEcho}},
-  howpublished = {\\url{https://policyecho.pages.dev/pattern/${id}}},
+  howpublished = {\\url{https://policyecho.russkysong.com/pattern/${id}}},
   year         = {${y}},
   note         = {Echo pattern; verify primary sources before reuse}
 }`;
@@ -69,8 +69,8 @@ export default function CiteContent() {
   }, [patterns, q]);
 
   const prose = isEnglish
-    ? 'PolicyEcho. Soft-law to Korean-law Forensic Echo Tracker. https://policyecho.pages.dev/ (accessed 9 Sep 2026).'
-    : 'PolicyEcho. Soft-law → 한국법 포렌식 에코 트래커. https://policyecho.pages.dev/ (2026-09-09 접속).';
+    ? 'PolicyEcho. Soft-law to Korean-law Forensic Echo Tracker. https://policyecho.russkysong.com/ (accessed 9 Sep 2026).'
+    : 'PolicyEcho. Soft-law → 한국법 포렌식 에코 트래커. https://policyecho.russkysong.com/ (2026-09-09 접속).';
 
   const bib = siteBibtex();
 

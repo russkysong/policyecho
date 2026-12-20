@@ -2,26 +2,26 @@
 <rss version="2.0">
 <channel>
   <title>PolicyEcho changelog</title>
-  <link>https://policyecho.pages.dev/changelog</link>
+  <link>https://policyecho.russkysong.com/changelog</link>
   <description>Pattern and site changes for PolicyEcho</description>
   <language>en</language>
   <item>
     <title>Gallery lenses + trust pages</title>
-    <link>https://policyecho.pages.dev/changelog#2026-09-09</link>
+    <link>https://policyecho.russkysong.com/changelog#2026-09-09</link>
     <guid isPermaLink="false">policyecho-changelog-2026-09-09-Gallery lenses + trust pages</guid>
     <pubDate>2026-09-09T00:00:00+09:00</pubDate>
     <description>&lt;ul&gt;&lt;li&gt;Added /gallery (deck, evidence walls, origin mosaic, year strip)&lt;/li&gt;&lt;li&gt;Surfaced Themes, Ask, Diffusion, Laws in sidebar Explore&lt;/li&gt;&lt;li&gt;Added /methodology, /cite, /changelog, and /feed.xml&lt;/li&gt;&lt;li&gt;Corpus 509 → 546 patterns; AI Basic Act Korean sources remapped to lsId=014820&lt;/li&gt;&lt;/ul&gt;</description>
   </item>
   <item>
     <title>Live-researched 2026 dyads</title>
-    <link>https://policyecho.pages.dev/changelog#2026-09-09</link>
+    <link>https://policyecho.russkysong.com/changelog#2026-09-09</link>
     <guid isPermaLink="false">policyecho-changelog-2026-09-09-Live-researched 2026 dyads</guid>
     <pubDate>2026-09-09T00:00:00+09:00</pubDate>
     <description>&lt;ul&gt;&lt;li&gt;ai-high-impact-1, ai-fria-1, ai-local-rep-1&lt;/li&gt;&lt;li&gt;issb-kssb-roadmap-2026&lt;/li&gt;&lt;li&gt;fatf-ubo-registry-1, fatf-dnfbp-aml-1&lt;/li&gt;&lt;li&gt;who-ihr-nia-1, eudi-mobile-rrn-1, oecd-ncp-rbc-2023&lt;/li&gt;&lt;/ul&gt;</description>
   </item>
   <item>
     <title>Prior corpus hygiene (archive)</title>
-    <link>https://policyecho.pages.dev/changelog#2026-07-28</link>
+    <link>https://policyecho.russkysong.com/changelog#2026-07-28</link>
     <guid isPermaLink="false">policyecho-changelog-2026-07-28-Prior corpus hygiene (archive)</guid>
     <pubDate>2026-07-28T00:00:00+09:00</pubDate>
     <description>&lt;ul&gt;&lt;li&gt;Source archive backfill and law.go.kr deep-link remaps&lt;/li&gt;&lt;li&gt;509-pattern verified corpus baseline&lt;/li&gt;&lt;/ul&gt;</description>

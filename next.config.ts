@@ -1,6 +1,6 @@
 import type { NextConfig } from 'next';
 
-// Deployed to: https://policyecho.pages.dev/
+// Deployed to: https://policyecho.russkysong.com/
 const nextConfig: NextConfig = {
   output: 'export',
   reactStrictMode: true,

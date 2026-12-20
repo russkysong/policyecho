@@ -187,7 +187,7 @@ export function generatePatternBibtex(patternId: string): string | null {
   return `@misc{${key},
   title        = {${title}},
   author       = {{PolicyEcho}},
-  howpublished = {\\url{https://policyecho.pages.dev/pattern/${p.id}}},
+  howpublished = {\\url{https://policyecho.russkysong.com/pattern/${p.id}}},
   year         = {${year}},
   note         = {Echo pattern; verify primary sources before reuse}
 }`;

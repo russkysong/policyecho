@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow:
 
-Sitemap: https://policyecho.pages.dev/sitemap.xml
+Sitemap: https://policyecho.russkysong.com/sitemap.xml

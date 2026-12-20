@@ -2,7 +2,7 @@
 
 PolicyEcho traces how global governance agendas show up in Korean law, agencies, and courts.
 
-Live: [policyecho.pages.dev](https://policyecho.pages.dev/)
+Live: [policyecho.russkysong.com](https://policyecho.russkysong.com/)
 
 International norms often travel through "soft law" such as recommendations, guidelines, and coordination frameworks, and appear in domestic policy without formal treaties or direct democratic consent. PolicyEcho makes these echoes visible and checkable, and presents them as hypotheses to verify, not verdicts.
 
@@ -141,7 +141,7 @@ npm run build      # exports patterns, computes embeddings and themes (if instal
 
 ## Deployment
 
-The site is a static export hosted on Cloudflare Pages at [policyecho.pages.dev](https://policyecho.pages.dev/). `next.config.ts` serves assets from `/`, so the `out/` folder must be served at the site root, not a subpath.
+The site is a static export hosted on Cloudflare Pages at [policyecho.russkysong.com](https://policyecho.russkysong.com/). `next.config.ts` serves assets from `/`, so the `out/` folder must be served at the site root, not a subpath.
 
 ```bash
 # Full rebuild after data or pattern changes (embeddings, themes, archives)

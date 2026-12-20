@@ -1,4 +1,4 @@
 Contact: mailto:admin@russkysong.com
 Preferred-Languages: en
-Canonical: https://policyecho.pages.dev/.well-known/security.txt
+Canonical: https://policyecho.russkysong.com/.well-known/security.txt
 Expires: 2027-06-14T00:00:00.000Z
