@@ -708,18 +708,50 @@ export function HomeContent({ featured }: { featured: EnrichedPattern | null }) 
 
       {/* ═══════ FOOTER ═══════ */}
       <footer className="border-t border-ink-900/60">
-        <div className="layout-narrative px-4 sm:px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <span className="text-caption text-ink-600 font-mono">
-            {loading ? '…' : patterns.length} patterns · {loading ? '…' : patterns.filter(p => p.confidenceTier === 'A').length} Tier A · {loading ? '…' : verifiedCount} source-linked · {loading ? '…' : agencyCount} agencies
-          </span>
-          <a
-            href="https://russkysong.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-caption text-ink-600 hover:text-signal-primary transition-colors font-mono link-underline"
-          >
-            russkysong.com
-          </a>
+        <div className="layout-narrative px-4 sm:px-6 py-5 flex flex-col gap-2">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <span className="text-caption text-ink-600 font-mono">
+              {loading ? '…' : patterns.length} patterns · {loading ? '…' : patterns.filter(p => p.confidenceTier === 'A').length} Tier A · {loading ? '…' : verifiedCount} source-linked · {loading ? '…' : agencyCount} agencies
+            </span>
+            <span className="text-caption text-ink-600 font-mono">
+              © 2026 russkysong · MIT
+            </span>
+          </div>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-caption text-ink-600 font-mono">
+            <span>No cookies. Cookie-free Cloudflare Web Analytics.</span>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <a
+                href="https://russkysong.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-signal-primary transition-colors link-underline"
+              >
+                russkysong.com
+              </a>
+              <a
+                href="https://codeberg.org/russkysong/PolicyEcho"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-signal-primary transition-colors link-underline"
+              >
+                Source
+              </a>
+              <a
+                href="https://codeberg.org/russkysong/PolicyEcho/src/branch/main/SECURITY.md"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-signal-primary transition-colors link-underline"
+              >
+                Security
+              </a>
+              <a
+                href="mailto:admin@russkysong.com"
+                className="hover:text-signal-primary transition-colors link-underline"
+              >
+                admin@russkysong.com
+              </a>
+            </div>
+          </div>
         </div>
       </footer>
     </div>
