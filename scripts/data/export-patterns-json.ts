@@ -168,7 +168,7 @@ console.log(`Wrote ${rel(lawMappingsPath)} with ${lawMappings.length} mappings, 
 // ── Sitemap ──
 // Generated here (runs on every build) so it always covers the full corpus —
 // the previous hand-written public/sitemap.xml froze at 104 pattern pages.
-const SITE = 'https://policyecho.pages.dev';
+const SITE = 'https://policyecho.russkysong.com';
 const staticRoutes = ['', '/tracker', '/diffusion', '/ledger', '/forecast', '/themes', '/lexicon', '/ask', '/laws'];
 const sitemapUrls = [
   ...staticRoutes.map(r => `${SITE}${r}`),

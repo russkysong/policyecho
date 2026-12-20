@@ -2,24 +2,24 @@
 
 > Forensic dashboard tracing how global governance agendas echo into Korean law, agencies, and courts. Claims are hypotheses with primary sources, not verdicts.
 
-Live site: https://policyecho.pages.dev/
+Live site: https://policyecho.russkysong.com/
 Codeberg archive: https://codeberg.org/russkysong/policyecho
 
 PolicyEcho is a curated bilingual (EN/KO) tracker of soft-law → Korean-law echo patterns. Each pattern links global instruments to Korean statutes, agencies, or courts and scores evidence across linguistic, temporal, and linkage dimensions. It is not a complete legal database and not a claim of causal influence unless mechanistic evidence is shown.
 
 ## Key pages
 
-- Home: https://policyecho.pages.dev/
-- Ask (extractive Q&A over curated patterns): https://policyecho.pages.dev/ask
-- Methodology: https://policyecho.pages.dev/methodology
-- AI Basic Act dossier: https://policyecho.pages.dev/dossier/ai-basic-act
-- Tracker: https://policyecho.pages.dev/tracker
-- Themes: https://policyecho.pages.dev/themes
-- Lexicon: https://policyecho.pages.dev/lexicon
-- Laws: https://policyecho.pages.dev/laws
-- Sitemap: https://policyecho.pages.dev/sitemap.xml
-- Pattern index (JSON): https://policyecho.pages.dev/patterns-list.json
-- Example pattern (KOMSCO PASS): https://policyecho.pages.dev/pattern/komsco-pass-1
+- Home: https://policyecho.russkysong.com/
+- Ask (extractive Q&A over curated patterns): https://policyecho.russkysong.com/ask
+- Methodology: https://policyecho.russkysong.com/methodology
+- AI Basic Act dossier: https://policyecho.russkysong.com/dossier/ai-basic-act
+- Tracker: https://policyecho.russkysong.com/tracker
+- Themes: https://policyecho.russkysong.com/themes
+- Lexicon: https://policyecho.russkysong.com/lexicon
+- Laws: https://policyecho.russkysong.com/laws
+- Sitemap: https://policyecho.russkysong.com/sitemap.xml
+- Pattern index (JSON): https://policyecho.russkysong.com/patterns-list.json
+- Example pattern (KOMSCO PASS): https://policyecho.russkysong.com/pattern/komsco-pass-1
 
 ## How to cite
 

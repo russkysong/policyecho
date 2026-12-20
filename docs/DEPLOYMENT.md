@@ -4,7 +4,7 @@ PolicyEcho is a **static site** built with Next.js 15 static export.
 
 ## Live Site
 
-- **Primary:** `https://policyecho.pages.dev/` (Cloudflare Pages)
+- **Primary:** `https://policyecho.russkysong.com/` (Cloudflare Pages)
 - **Do not use:** the `russkysong` Pages project or `https://www.russkysong.com/`
 
 ## How to Build

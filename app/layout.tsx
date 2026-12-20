@@ -22,7 +22,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: 'PolicyEcho',
   description: 'Track how global governance agendas become Korean law — verified echo patterns across treaties, standards, and statutes, in one dashboard.',
-  metadataBase: new URL('https://policyecho.pages.dev'),
+  metadataBase: new URL('https://policyecho.russkysong.com'),
   icons: { icon: '/favicon.svg', apple: '/apple-touch-icon.png' },
   manifest: '/manifest.json',
   openGraph: {
