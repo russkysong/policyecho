@@ -21,20 +21,20 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: 'PolicyEcho',
-  description: 'Track how global governance agendas become Korean law — verified echo patterns across treaties, standards, and statutes, in one dashboard.',
+  description: 'PolicyEcho traces how global governance agendas from bodies such as the UN, OECD, EU and BIS show up in Korean law, agencies and courts, through 572 curated echo patterns, each linked to primary sources.',
   metadataBase: new URL('https://policyecho.russkysong.com'),
   icons: { icon: '/favicon.svg', apple: '/apple-touch-icon.png' },
   manifest: '/manifest.json',
   openGraph: {
     title: 'PolicyEcho',
-    description: 'Global governance echo tracker for Korean law.',
+    description: 'How global governance agendas show up in Korean law: 572 curated echo patterns, each linked to primary sources.',
     type: 'website',
     images: [{ url: '/og.png', width: 1200, height: 630, alt: 'PolicyEcho' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'PolicyEcho',
-    description: 'Global governance echo tracker for Korean law.',
+    description: 'How global governance agendas show up in Korean law: 572 curated echo patterns, each linked to primary sources.',
     images: ['/og.png'],
   },
   verification: {

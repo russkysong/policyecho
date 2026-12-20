@@ -13,6 +13,8 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', title: HOME_TITLE, description: HOME_DESCRIPTION, images: ['/og.png'] },
 };
 
+const FAQ_JSON_LD = "{\"@context\": \"https://schema.org\", \"@type\": \"FAQPage\", \"mainEntity\": [{\"@type\": \"Question\", \"name\": \"What is PolicyEcho?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"PolicyEcho traces how global governance agendas show up in Korean law, agencies and courts. It holds 572 curated echo patterns that link global instruments, such as UN, OECD, EU and BIS texts, to Korean statutes and policies. It presents these echoes as hypotheses to verify, not verdicts.\"}}, {\"@type\": \"Question\", \"name\": \"Where does PolicyEcho's data come from?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"The patterns are human-curated, and every pattern links to primary source documents for both the global instrument and the Korean text. Each pattern is scored on heuristic measures such as vocabulary overlap, cross-lingual semantic similarity, origin proximity and co-occurrence, and is given an evidence tier from A to D.\"}}, {\"@type\": \"Question\", \"name\": \"What can I do on PolicyEcho?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"You can search the pattern database, open a pattern to see its matched concepts, evidence scorecard and sources, and explore the tracker, echo ledger, Korean law explorer, bilingual lexicon, diffusion paths, forecast and theme clusters. The Ask page answers questions in English or Korean from the curated pattern data.\"}}, {\"@type\": \"Question\", \"name\": \"Is PolicyEcho free, and do I need an account?\", \"acceptedAnswer\": {\"@type\": \"Answer\", \"text\": \"PolicyEcho is free to use and needs no account. It is a static site with no per-user storage.\"}}]}";
+
 /* Evidence-tier ordering for featuring the best-documented echo first. */
 const TIER_RANK: Record<string, number> = { A: 0, B: 1, C: 2, D: 3 };
 
@@ -39,5 +41,13 @@ function pickFeatured(): EnrichedPattern | undefined {
 }
 
 export default function HomePage() {
-  return <HomeContent featured={pickFeatured() ?? null} />;
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: FAQ_JSON_LD }}
+      />
+      <HomeContent featured={pickFeatured() ?? null} />
+    </>
+  );
 }
