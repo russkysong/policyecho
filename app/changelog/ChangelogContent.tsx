@@ -57,11 +57,11 @@ export default function ChangelogContent() {
         </p>
         <a
           className="text-xs text-signal-primary hover:underline"
-          href="https://codeberg.org/russkysong/PolicyEcho"
+          href="https://codeberg.org/russkysong/policyecho"
           target="_blank"
           rel="noopener noreferrer"
         >
-          russkysong/PolicyEcho
+          russkysong/policyecho
         </a>
       </TrustRailBlock>
     </>
@@ -90,11 +90,11 @@ export default function ChangelogContent() {
         {isEnglish ? 'Full history lives in git on Codeberg.' : '전체 이력은 Codeberg git에 있습니다.'}{' '}
         <a
           className="text-signal-primary hover:underline"
-          href="https://codeberg.org/russkysong/PolicyEcho"
+          href="https://codeberg.org/russkysong/policyecho"
           target="_blank"
           rel="noopener noreferrer"
         >
-          russkysong/PolicyEcho
+          russkysong/policyecho
         </a>
       </p>
     </TrustPageLayout>

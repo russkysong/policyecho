@@ -5,20 +5,19 @@
 | Read first | Ignore unless asked |
 | --- | --- |
 | `README.md` | `scripts/` |
-| `docs/CONSTITUTION.md` | `stages/` |
-| `app/` | `_config/` |
+| `app/` | |
 | `components/` | |
 | `lib/` | |
 
 > Forensic dashboard tracing how global governance agendas echo into Korean law, agencies, and courts.
 
-**Live:** [policyecho.pages.dev](https://policyecho.pages.dev/) · **Codeberg:** [russkysong/PolicyEcho](https://codeberg.org/russkysong/PolicyEcho)
+**Live:** [policyecho.pages.dev](https://policyecho.pages.dev/) · **Codeberg:** [russkysong/policyecho](https://codeberg.org/russkysong/policyecho)
 
 A **Next.js 15** static export that tracks how global governance agendas echo into Korean law, agencies, and courts.
 
 **Core thesis:** International norms often travel through "soft law" — recommendations, guidelines, and coordination frameworks — and appear in domestic policy without formal treaties or direct democratic consent. PolicyEcho makes these echoes visible, verifiable, and trackable as hypotheses, not verdicts.
 
-**Source:** https://codeberg.org/russkysong/PolicyEcho
+**Source:** https://codeberg.org/russkysong/policyecho
 
 ---
 
@@ -149,8 +148,8 @@ Old routes redirect: `/assembly` → `/laws`, `/glossary` → `/lexicon`, `/insi
 
 ```bash
 # Clone (source archive)
-git clone https://codeberg.org/russkysong/PolicyEcho.git
-cd PolicyEcho
+git clone https://codeberg.org/russkysong/policyecho.git
+cd policyecho
 
 # Install Node dependencies
 npm install

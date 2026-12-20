@@ -3,7 +3,7 @@
 > Forensic dashboard tracing how global governance agendas echo into Korean law, agencies, and courts. Claims are hypotheses with primary sources, not verdicts.
 
 Live site: https://policyecho.pages.dev/
-Codeberg archive: https://codeberg.org/russkysong/PolicyEcho
+Codeberg archive: https://codeberg.org/russkysong/policyecho
 
 PolicyEcho is a curated bilingual (EN/KO) tracker of soft-law → Korean-law echo patterns. Each pattern links global instruments to Korean statutes, agencies, or courts and scores evidence across linguistic, temporal, and linkage dimensions. It is not a complete legal database and not a claim of causal influence unless mechanistic evidence is shown.
 

@@ -729,7 +729,7 @@ export function HomeContent({ featured }: { featured: EnrichedPattern | null }) 
                 russkysong.com
               </a>
               <a
-                href="https://codeberg.org/russkysong/PolicyEcho"
+                href="https://codeberg.org/russkysong/policyecho"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:text-signal-primary transition-colors link-underline"
@@ -737,7 +737,7 @@ export function HomeContent({ featured }: { featured: EnrichedPattern | null }) 
                 Source
               </a>
               <a
-                href="https://codeberg.org/russkysong/PolicyEcho/src/branch/main/SECURITY.md"
+                href="https://codeberg.org/russkysong/policyecho/src/branch/main/SECURITY.md"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:text-signal-primary transition-colors link-underline"

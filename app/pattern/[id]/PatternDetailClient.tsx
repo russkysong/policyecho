@@ -680,8 +680,8 @@ export default function PatternDetailClient({
           <span>No cookies. Cookie-free Cloudflare Web Analytics.</span>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <a href="https://russkysong.com/" target="_blank" rel="noopener noreferrer" className="hover:text-signal-primary transition-colors link-underline">russkysong.com</a>
-            <a href="https://codeberg.org/russkysong/PolicyEcho" target="_blank" rel="noopener noreferrer" className="hover:text-signal-primary transition-colors link-underline">Source</a>
-            <a href="https://codeberg.org/russkysong/PolicyEcho/src/branch/main/SECURITY.md" target="_blank" rel="noopener noreferrer" className="hover:text-signal-primary transition-colors link-underline">Security</a>
+            <a href="https://codeberg.org/russkysong/policyecho" target="_blank" rel="noopener noreferrer" className="hover:text-signal-primary transition-colors link-underline">Source</a>
+            <a href="https://codeberg.org/russkysong/policyecho/src/branch/main/SECURITY.md" target="_blank" rel="noopener noreferrer" className="hover:text-signal-primary transition-colors link-underline">Security</a>
             <a href="mailto:admin@russkysong.com" className="hover:text-signal-primary transition-colors link-underline">admin@russkysong.com</a>
           </div>
         </div>
