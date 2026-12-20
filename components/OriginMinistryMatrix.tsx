@@ -6,14 +6,7 @@ import { useLocale } from '@/lib/locale-context';
 import { enrichedPatterns, type EnrichedPattern } from '@/lib/pattern-enrichment';
 import { originFamily, ministryOf } from '@/lib/provenance-taxonomy';
 import type { ConfidenceTier } from '@/lib/confidence-tier';
-import { ExternalLink } from 'lucide-react';
-
-const TIER_HEX: Record<ConfidenceTier, string> = {
-  A: '#34d399',
-  B: '#fbbf24',
-  C: '#f59e0b',
-  D: '#64748b',
-};
+import { TIER_COLOR } from '@/components/TierBadge';
 
 interface Cell {
   count: number;
@@ -94,7 +87,6 @@ export function OriginMinistryMatrix() {
   const { isEnglish } = useLocale();
   const { grid, rows, cols, colName, max, included, total } = useMemo(() => buildMatrix(), []);
   const [sel, setSel] = useState<{ family?: string; ministry?: string } | null>(null);
-  const [selectedPatternId, setSelectedPatternId] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
     if (!sel) return [] as EnrichedPattern[];
@@ -109,46 +101,32 @@ export function OriginMinistryMatrix() {
     return out;
   }, [grid, sel]);
 
-  const selectedPattern = useMemo(
-    () => filtered.find((p) => p.id === selectedPatternId) ?? filtered[0] ?? null,
-    [filtered, selectedPatternId]
-  );
-
   const pick = (family?: string, ministry?: string) => {
     const same = sel?.family === family && sel?.ministry === ministry;
     setSel(same ? null : { family, ministry });
-    setSelectedPatternId(null);
   };
 
   const isColSel = (m: string) => sel && !sel.family && sel.ministry === m;
   const isRowSel = (f: string) => sel && sel.family === f && !sel.ministry;
 
-  return (
-    <div className="grid gap-4 xl:grid-cols-[minmax(0,1.9fr)_minmax(280px,0.42fr)]">
-      <div className="relative overflow-hidden rounded-xl border border-ink-800/60 bg-vault-base p-4 sm:p-5">
-        <div className="mb-3 flex items-center justify-between">
-          <p className="text-[11px] font-mono uppercase tracking-wider text-signal-primary">
-            {isEnglish ? 'Origin family → Korean ministry' : '기원 그룹 → 한국 부처'}
-          </p>
-          <p className="text-caption font-mono text-ink-600">
-            {isEnglish ? `${included} of ${total} handoffs` : `${total}건 중 ${included}건 연결`}
-          </p>
-        </div>
+  const originName = sel?.family ?? (isEnglish ? 'All origins' : '전체 기원');
+  const ministryName = sel?.ministry ? colName.get(sel.ministry) : isEnglish ? 'All ministries' : '전체 부처';
 
-        <div className="overflow-x-auto scrollbar-hide">
-          <table className="border-separate" style={{ borderSpacing: 3 }}>
+  return (
+    <div className="space-y-10">
+      <div>
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-sm">
             <thead>
-              <tr>
+              <tr className="border-b border-ink-700">
                 <th className="sticky left-0 z-10 bg-vault-base" />
                 {cols.map((m) => (
-                  <th key={m} className="px-1 pb-1 align-bottom">
+                  <th key={m} scope="col" className="px-1 pb-2 align-bottom font-normal">
                     <button
                       type="button"
                       onClick={() => pick(undefined, m)}
                       title={colName.get(m)}
-                      className={`text-[10px] font-mono font-semibold transition-colors ${
-                        isColSel(m) ? 'text-signal-primary' : 'text-ink-500 hover:text-ink-200'
-                      }`}
+                      className={isColSel(m) ? 'font-semibold text-ink-100 underline underline-offset-4' : 'text-ink-500 hover:text-ink-100'}
                     >
                       {m}
                     </button>
@@ -160,38 +138,32 @@ export function OriginMinistryMatrix() {
               {rows.map((f) => {
                 const row = grid.get(f);
                 return (
-                  <tr key={f}>
-                    <th className="sticky left-0 z-10 bg-vault-base pr-2 text-right">
+                  <tr key={f} className="border-b border-ink-800">
+                    <th scope="row" className="sticky left-0 z-10 bg-vault-base pr-3 text-left font-normal">
                       <button
                         type="button"
                         onClick={() => pick(f, undefined)}
-                        className={`whitespace-nowrap text-[11px] font-semibold transition-colors ${
-                          isRowSel(f) ? 'text-signal-primary' : 'text-ink-400 hover:text-ink-100'
-                        }`}
+                        className={`whitespace-nowrap ${isRowSel(f) ? 'font-semibold text-ink-100 underline underline-offset-4' : 'text-ink-300 hover:text-ink-100'}`}
                       >
                         {f}
                       </button>
                     </th>
                     {cols.map((m) => {
                       const c = row?.get(m);
-                      const active = sel && (sel.family === f || !sel.family) && (sel.ministry === m || !sel.ministry) && (sel.family === f || sel.ministry === m);
-                      if (!c) {
-                        return <td key={m}><div className="h-9 w-12 rounded-sm border border-ink-900/60" /></td>;
-                      }
-                      const tier = dominantTier(c.tierCounts);
-                      const intensity = 0.15 + 0.85 * (c.count / max);
+                      if (!c) return <td key={m} />;
+                      const active = sel && (!sel.family || sel.family === f) && (!sel.ministry || sel.ministry === m);
+                      const wash = 12 + 43 * (c.count / max);
                       return (
-                        <td key={m}>
+                        <td key={m} className="p-0">
                           <button
                             type="button"
+                            aria-pressed={Boolean(active)}
                             onClick={() => pick(f, m)}
                             title={`${f} → ${colName.get(m)}: ${c.count}`}
-                            className="flex h-9 w-12 items-center justify-center rounded-sm text-xs font-mono font-semibold text-vault-base transition-all hover:ring-1 hover:ring-ink-100"
-                            style={{
-                              background: TIER_HEX[tier],
-                              opacity: sel && !active ? 0.25 : intensity,
-                              outline: active ? '1.5px solid #f1f5f9' : 'none',
-                            }}
+                            className={`h-9 w-full min-w-[2.75rem] text-ink-100 font-mono-num hover:outline hover:outline-1 hover:outline-ink-100 ${
+                              active ? 'font-semibold outline outline-2 -outline-offset-2 outline-ink-100' : ''
+                            }`}
+                            style={{ background: `color-mix(in srgb, ${TIER_COLOR[dominantTier(c.tierCounts)]} ${wash}%, transparent)` }}
                           >
                             {c.count}
                           </button>
@@ -204,78 +176,42 @@ export function OriginMinistryMatrix() {
             </tbody>
           </table>
         </div>
-
-        <div className="mt-3 flex flex-wrap items-center gap-3 text-caption text-ink-500">
-          <span className="font-mono uppercase tracking-wider text-ink-600">{isEnglish ? 'Evidence' : '증거'}</span>
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-500">
+          <span>{isEnglish ? 'Most common evidence tier in the cell:' : '셀에서 가장 많은 증거 등급:'}</span>
           {(['A', 'B', 'C', 'D'] as ConfidenceTier[]).map((t) => (
             <span key={t} className="inline-flex items-center gap-1.5">
-              <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: TIER_HEX[t] }} />
-              <span className="font-mono">{t}</span>
+              <span className="inline-block h-2.5 w-2.5" style={{ background: TIER_COLOR[t] }} />
+              {t}
             </span>
           ))}
-          <span className="text-ink-600">· {isEnglish ? 'brighter = more patterns · click a cell, row, or column' : '밝을수록 패턴 많음 · 셀·행·열 클릭'}</span>
+          <span className="sm:ml-auto">
+            {isEnglish ? `${included} of ${total} patterns name both an origin and a ministry` : `${total}건 중 ${included}건에 기원과 부처가 모두 기록됨`}
+          </span>
         </div>
       </div>
 
-      {/* Sidebar */}
-      <aside className="surface-elevated flex h-full max-h-[720px] flex-col overflow-hidden">
-        <div className="border-b border-ink-800/60 bg-ink-950/35 p-4">
-          <p className="text-[11px] font-mono uppercase tracking-wider text-signal-primary">
-            {isEnglish ? 'Selected handoff' : '선택 연결'}
-          </p>
-          <h4 className="mt-1 text-lg font-semibold text-ink-100">
-            {sel
-              ? `${sel.family ?? (isEnglish ? 'All origins' : '전체 기원')} → ${sel.ministry ? colName.get(sel.ministry) : isEnglish ? 'All ministries' : '전체 부처'}`
-              : isEnglish ? 'Click a cell' : '셀을 클릭하세요'}
-          </h4>
-          <p className="mt-2 text-readable-sm text-ink-400">
-            {sel
-              ? isEnglish ? `${filtered.length} pattern${filtered.length === 1 ? '' : 's'}.` : `${filtered.length}개 패턴.`
-              : isEnglish
-                ? 'Each cell counts patterns that travel from a global origin family to a Korean ministry. Click a cell, row header, or column header to filter.'
-                : '각 셀은 글로벌 기원에서 한국 부처로 이어지는 패턴 수입니다. 셀·행·열을 클릭해 필터링하세요.'}
-          </p>
-        </div>
-
-        <div className="flex min-h-0 flex-1 flex-col p-4">
-          {selectedPattern && (
-            <div className="mb-3 rounded-lg border border-signal-primary/15 bg-signal-primary/[0.04] p-3">
-              <div className="flex items-center justify-between gap-2">
-                <div className="text-sm font-semibold leading-snug text-ink-100 line-clamp-2">
-                  {selectedPattern.echoTitle || selectedPattern.topic}
-                </div>
-                <Link
-                  href={`/pattern/${selectedPattern.id}`}
-                  className="shrink-0 rounded-md border border-signal-primary/20 bg-signal-primary/10 p-1.5 text-signal-primary transition-colors hover:bg-signal-primary/15"
-                  aria-label={isEnglish ? 'Open pattern detail' : '패턴 상세 열기'}
-                >
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </Link>
-              </div>
-            </div>
-          )}
-          <div className="flex-1 overflow-y-auto space-y-2 pr-1 custom-scrollbar">
-            {filtered.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => setSelectedPatternId(p.id)}
-                className={`block w-full rounded-lg border p-3 text-left transition-all ${
-                  selectedPattern?.id === p.id
-                    ? 'border-signal-primary/30 bg-signal-primary/[0.07]'
-                    : 'border-ink-800/60 bg-ink-900/40 hover:border-signal-primary/25 hover:bg-ink-800/40'
-                }`}
-              >
-                <p className="text-sm font-semibold leading-snug text-ink-100 line-clamp-2">{p.topic}</p>
-                <p className="mt-1 line-clamp-2 text-readable-sm text-ink-500">
-                  {isEnglish ? p.globalText : p.koreanText}
-                </p>
-              </button>
-            ))}
-            {!sel && <p className="text-readable-sm text-ink-600 text-center py-10">{isEnglish ? 'No cell selected.' : '선택된 셀 없음.'}</p>}
-          </div>
-        </div>
-      </aside>
+      <section className="doc-section">
+        <h3 className="section-title">
+          {sel ? `${originName} → ${ministryName}` : isEnglish ? 'No cell selected' : '선택된 셀 없음'}
+        </h3>
+        {sel && (
+          <>
+            <p className="mb-4 text-sm text-ink-500">
+              {isEnglish ? `${filtered.length} ${filtered.length === 1 ? 'pattern' : 'patterns'}` : `패턴 ${filtered.length}개`}
+            </p>
+            <ul className="grid grid-cols-1 gap-x-10 border-t border-ink-700 md:grid-cols-2">
+              {filtered.map((p) => (
+                <li key={p.id} className="border-b border-ink-800 py-3">
+                  <Link href={`/pattern/${p.id}`} className="text-sm font-medium leading-snug text-ink-100 hover:underline underline-offset-4">
+                    {p.echoTitle || p.topic}
+                  </Link>
+                  <p className="mt-0.5 text-sm text-ink-500 line-clamp-2">{isEnglish ? p.globalText : p.koreanText}</p>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
     </div>
   );
 }

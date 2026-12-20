@@ -1,16 +1,16 @@
 import type { Metadata } from 'next';
 import MethodologyContent from './MethodologyContent';
+import { gradeStats } from '@/lib/grade-stats';
 
 export const metadata: Metadata = {
-  title: 'Methodology | PolicyEcho',
-  description:
-    'How PolicyEcho scores soft-law → Korean-law echoes: evidence tiers A–D, rejection rules, hypothesis framing, and corrections policy.',
+  title: 'How we grade | PolicyEcho',
+  description: 'The three tests behind PolicyEcho’s tiers A to D, what each test does not show, and how corrections are made.',
   openGraph: {
-    title: 'Methodology | PolicyEcho',
-    description: 'How PolicyEcho scores soft-law → Korean-law echoes: evidence tiers A–D, rejection rules, and corrections.',
+    title: 'How we grade | PolicyEcho',
+    description: 'The three tests behind PolicyEcho’s tiers A to D, and what each does not show.',
   },
 };
 
 export default function MethodologyPage() {
-  return <MethodologyContent />;
+  return <MethodologyContent stats={gradeStats()} />;
 }

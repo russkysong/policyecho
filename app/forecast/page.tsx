@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import ForecastContent from './ForecastContent';
 
 export const metadata: Metadata = {
-  title: 'Forecast — Not-Yet Echoes | PolicyEcho',
+  title: 'Forecast: what Korea may adopt next | PolicyEcho',
   description:
-    'Governance trends already reaching Koreans through foreign platforms and global standards that Korean domestic law has not yet codified — forecasts, with reasoning and evidence.',
+    'Our forecasts of global practices that already reach people in Korea but that Korean law has not codified, with reasons, sources and signals to watch.',
 };
 
 export default function ForecastPage() {

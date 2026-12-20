@@ -1,6 +1,4 @@
 /** Goal deliverable: plain-DOM blockquote evidence view (harness round 5). */
-import type { ReactNode } from 'react';
-import { ArrowRight, Clock, Globe, Landmark } from 'lucide-react';
 import type { EchoEvidenceBriefContent } from '@/lib/echo-evidence-brief';
 import { EVIDENCE_LABELS } from '@/lib/confidence-tier';
 import { highlightPaired } from '@/lib/highlight-paired';
@@ -16,7 +14,7 @@ export default function EchoEvidenceBriefView({
 }) {
   if (!brief.hasContent) {
     return (
-      <section className="surface-elevated p-6" data-evidence-gap="true">
+      <section className="doc-section" data-evidence-gap="true">
         <p className="text-sm text-ink-400">{locale === 'en'
           ? 'Primary passages are not recorded for both sides in this brief.'
           : '이 요약에는 양쪽의 1차 출처 구절이 모두 기록되어 있지 않습니다.'}</p>
@@ -50,48 +48,44 @@ export default function EchoEvidenceBriefView({
 
   return (
     <section
-      className="surface-elevated p-6 lg:p-7 border-l-2 border-signal-primary/40"
+      className="doc-section"
       data-testid="echo-evidence-brief"
       data-ssr-echo-brief="true"
     >
-      <h2 className="text-base font-semibold text-ink-100 mb-2">{title}</h2>
-      <p className="text-xs text-ink-500 mb-5 leading-relaxed">{subtitle}</p>
+      <h2 className="section-title">{title}</h2>
+      <p className="mt-1 text-sm text-ink-500">{subtitle}</p>
 
-      <p className="text-sm text-ink-300 leading-relaxed mb-6">
+      <p className="mt-4 text-readable text-ink-300 max-w-[42rem]">
         {isEnglish ? brief.summaryEn : brief.summaryKo}
       </p>
 
-      <EchoPathway steps={pathwaySteps} isEnglish={isEnglish} temporalLabel={temporalLabel} />
+      <EchoPathway steps={pathwaySteps} isEnglish={isEnglish} />
 
       {brief.matchedConcepts.length > 0 && (
         <VocabularyBridge concepts={brief.matchedConcepts} isEnglish={isEnglish} />
       )}
 
-      <div className="rounded-xl border border-ink-800/60 bg-ink-950/30 p-4 mb-6">
-        <span className="text-[10px] font-mono uppercase text-ink-500">
-          {isEnglish ? 'Side-by-side echo comparison' : '쌍대 패턴 비교'}
-        </span>
-        <div className="grid gap-4 md:grid-cols-2 mt-4">
-          <ComparisonColumn
-            icon={<Globe className="w-3.5 h-3.5 text-signal-primary" />}
-            label={isEnglish ? `Global (${brief.origin})` : `글로벌 (${brief.origin})`}
-            text={brief.globalBody}
-            concepts={brief.matchedConcepts}
-            side="global"
-            markClass="mark-global"
-          />
-          <ComparisonColumn
-            icon={<Landmark className="w-3.5 h-3.5 text-signal-secondary" />}
-            label={isEnglish ? `Korean echo (${brief.agency})` : `한국 패턴 (${brief.agency})`}
-            text={brief.koreanBody}
-            concepts={brief.matchedConcepts}
-            side="korean"
-            markClass="mark-korean"
-          />
-        </div>
+      <h3 className="mt-8 font-semibold text-ink-100">
+        {isEnglish ? 'Side-by-side comparison' : '본문 비교'}
+      </h3>
+      <div className="surface mt-2 grid grid-cols-1 md:grid-cols-2 !bg-ink-950 divide-y md:divide-y-0 md:divide-x divide-ink-800">
+        <ComparisonColumn
+          label={isEnglish ? `Global (${brief.origin}), our summary` : `글로벌 (${brief.origin})`}
+          text={brief.globalBody}
+          concepts={brief.matchedConcepts}
+          side="global"
+          markClass="mark-global"
+        />
+        <ComparisonColumn
+          label={isEnglish ? `Korean (${brief.agency}), our summary` : `한국 패턴 (${brief.agency})`}
+          text={brief.koreanBody}
+          concepts={brief.matchedConcepts}
+          side="korean"
+          markClass="mark-korean"
+        />
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 mb-6">
+      <div className="ruled mt-8">
         <QuoteBlock
           label={isEnglish ? 'Global source note' : '글로벌 출처 메모'}
           source={globalQuote.source}
@@ -109,19 +103,17 @@ export default function EchoEvidenceBriefView({
       </div>
 
       {brief.discourseLeads.length > 0 && (
-        <div className="rounded-xl border border-signal-secondary/20 bg-signal-secondary/[0.03] p-4">
-          <div className="flex items-center gap-2 mb-3">
-            <span className="text-xs font-semibold text-ink-200">
-              {isEnglish ? 'X / discourse discovery leads' : 'X·담론 발견 맥락'}
+        <div className="mt-8">
+          <h3 className="font-semibold text-ink-100 mb-2">
+            {isEnglish ? 'X / discourse discovery leads' : 'X·담론 발견 맥락'}
+            <span className="ml-2 text-sm font-normal text-ink-500">
+              ({isEnglish ? 'not tier evidence' : '등급 증거 아님'})
             </span>
-            <span className="text-[10px] font-mono text-signal-warning border border-signal-warning/30 rounded px-1.5 py-0.5">
-              {isEnglish ? 'not tier evidence' : '등급 증거 아님'}
-            </span>
-          </div>
+          </h3>
           <ul className="space-y-3">
             {brief.discourseLeads.map((lead, i) => (
-              <li key={i} className="text-xs text-ink-400 leading-relaxed">
-                <span className="font-mono text-ink-600 mr-2">[{lead.refs.join(', ')}]</span>
+              <li key={i} className="text-sm text-ink-400">
+                <span className="text-ink-600 mr-2">[{lead.refs.join(', ')}]</span>
                 {isEnglish ? lead.summaryEn : lead.summaryKo}
               </li>
             ))}
@@ -135,34 +127,21 @@ export default function EchoEvidenceBriefView({
 function EchoPathway({
   steps,
   isEnglish,
-  temporalLabel,
 }: {
   steps: { label: string; detail: string }[];
   isEnglish: boolean;
-  temporalLabel: string;
 }) {
   return (
-    <div className="mb-6 rounded-xl border border-signal-primary/20 bg-signal-primary/[0.03] p-4">
-      <span className="text-[10px] font-mono uppercase text-ink-500">
-        {isEnglish ? 'Echo pathway' : '패턴 전파 경로'}
-      </span>
-      <ol className="mt-3 grid gap-3 sm:grid-cols-3">
-        {steps.map((step, i) => (
-          <li key={step.label} className="flex gap-3">
-            <span className="shrink-0 w-6 h-6 rounded-full bg-ink-900 border border-ink-700 flex items-center justify-center text-[10px] font-mono text-signal-primary">
-              {String(i + 1).padStart(2, '0')}
-            </span>
-            <div className="min-w-0">
-              <p className="text-[10px] font-mono uppercase text-ink-500">{step.label}</p>
-              <p className="text-sm text-ink-200 leading-snug mt-1">{step.detail}</p>
-            </div>
+    <div className="mt-8">
+      <h3 className="font-semibold text-ink-100">{isEnglish ? 'Echo pathway' : '패턴 전파 경로'}</h3>
+      <ol className="ruled mt-2">
+        {steps.map((step) => (
+          <li key={step.label} className="grid gap-x-4 gap-y-0.5 py-2.5 sm:grid-cols-[11rem_minmax(0,1fr)]">
+            <span className="text-ink-500">{step.label}</span>
+            <span className="min-w-0 text-ink-200 break-words">{step.detail}</span>
           </li>
         ))}
       </ol>
-      <p className="mt-3 flex items-center gap-1.5 text-[10px] text-ink-500 font-mono">
-        <Clock className="w-3 h-3" />
-        {temporalLabel}
-      </p>
     </div>
   );
 }
@@ -175,40 +154,29 @@ function VocabularyBridge({
   isEnglish: boolean;
 }) {
   return (
-    <div className="mb-6 rounded-xl border border-signal-secondary/25 bg-signal-secondary/[0.04] p-4">
-      <span className="text-[10px] font-mono uppercase text-ink-500">
+    <div className="mt-8">
+      <h3 className="font-semibold text-ink-100">
         {isEnglish ? 'Vocabulary bridge (matched concepts)' : '어휘 다리 (매칭 개념)'}
-      </span>
-      <p className="text-xs text-ink-500 mt-2 mb-3 leading-relaxed">
+      </h3>
+      <p className="mt-1 text-sm text-ink-500 max-w-[42rem]">
         {isEnglish
-          ? 'These term pairs are the visible echo signal — the same policy idea under different languages.'
-          : '아래 용어 쌍이 눈에 보이는 패턴 신호입니다 — 다른 언어로 표현된 동일 정책 개념.'}
+          ? 'Term pairs that express the same policy concept in each language.'
+          : '같은 정책 개념을 각 언어로 표현한 용어 쌍입니다.'}
       </p>
-      <div className="flex flex-wrap gap-2">
-        {concepts.slice(0, 6).map((c, i) => (
-          <span
-            key={i}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-ink-950/50 border border-ink-800/60 text-xs"
-          >
-            <span className="text-signal-primary font-medium">{c.global}</span>
-            <ArrowRight className="w-3 h-3 text-ink-600 shrink-0" />
-            <span className="text-signal-secondary font-medium">{c.korean}</span>
-          </span>
-        ))}
-      </div>
+      <p className="mt-2 text-ink-200">
+        {concepts.slice(0, 6).map((c) => `${c.global} → ${c.korean}`).join('; ')}
+      </p>
     </div>
   );
 }
 
 function ComparisonColumn({
-  icon,
   label,
   text,
   concepts,
   side,
   markClass,
 }: {
-  icon: ReactNode;
   label: string;
   text: string;
   concepts: { global: string; korean: string }[];
@@ -216,12 +184,9 @@ function ComparisonColumn({
   markClass: string;
 }) {
   return (
-    <div className="rounded-lg border border-ink-800/50 bg-ink-950/40 p-3">
-      <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase text-ink-500 mb-2">
-        {icon}
-        {label}
-      </div>
-      <p className="text-sm text-ink-300 leading-relaxed">
+    <div className="min-w-0 p-4 sm:p-5">
+      <h4 className="text-sm font-semibold text-ink-100">{label}</h4>
+      <p className="mt-2 text-ink-300 leading-relaxed break-words">
         {highlightPaired(text, concepts, side, markClass)}
       </p>
     </div>
@@ -242,16 +207,15 @@ function QuoteBlock({
   dataQuote: string;
 }) {
   return (
-    <div className="rounded-xl border border-ink-800/60 p-4">
-      <span className="text-[10px] font-mono uppercase text-ink-500">{label}</span>
-      <p className="text-sm font-medium text-ink-200 mt-3 mb-2">{source}</p>
-      <p
-        className="text-sm text-ink-400 leading-relaxed border-l-2 border-signal-secondary/30 pl-3"
-        data-source-note={dataQuote}
-      >
-        {quote}
-      </p>
-      <p className="mt-3 text-[10px] font-mono text-ink-600 truncate">{url}</p>
+    <div className="grid gap-x-4 gap-y-1 py-4 sm:grid-cols-[11rem_minmax(0,1fr)]">
+      <h3 className="text-ink-500">{label}</h3>
+      <div className="min-w-0">
+        <p className="font-semibold text-ink-100 break-words">{source}</p>
+        <p className="mt-1 text-ink-300 leading-relaxed break-words" data-source-note={dataQuote}>
+          {quote}
+        </p>
+        <p className="mt-1.5 text-sm text-ink-500 break-all">{url}</p>
+      </div>
     </div>
   );
 }

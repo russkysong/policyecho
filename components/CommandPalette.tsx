@@ -1,19 +1,17 @@
 'use client';
 
+import { countLabel } from '@/lib/count-label';
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import {
-  Search, X, FileText, BookOpen, LayoutDashboard, Globe, Network,
-  BarChart3, Landmark, ChevronRight, Sparkles, Layers, GitBranch,
-  Telescope, MessageCircleQuestion,
-} from 'lucide-react';
+import { ArrowRight, BookOpen, ChevronRight, FileText, Search, Sparkles, X } from 'lucide-react';
 import { useLocale } from '@/lib/locale-context';
 import type { PatternListItem } from '@/lib/patterns-list';
 import { usePatternList } from '@/lib/use-pattern-list';
 import { agendaLexicon } from '@/lib/agendaLexicon';
 import { PatternKeywordIndex } from '@/lib/pattern-keyword-search';
 import { highlightQuery } from '@/lib/highlight-query';
+import { DICTIONARY_PAGES, NAV, OTHER_PAGES } from '@/lib/navigation';
 
 interface CommandPaletteProps {
   open: boolean;
@@ -21,9 +19,9 @@ interface CommandPaletteProps {
   /** Controlled query from the top-bar search field. */
   query?: string;
   onQueryChange?: (value: string) => void;
-  /** Parent owns the text field (TopBar). */
+  /** Parent owns the text field (SiteHeader). */
   hideInput?: boolean;
-  /** Enter with no row selected → open Tracker filtered list. */
+  /** Enter with no row selected opens the filtered pattern list. */
   onSubmitEmptySelection?: () => void;
 }
 
@@ -37,21 +35,8 @@ type ResultItem = {
   keywords: string;
 };
 
-// The command palette is the safety net for pages no longer in the sidebar
-// (Diffusion, Themes, Laws, Ask) — every route must stay listed here so it
-// remains reachable. Titles match the sidebar's naming where they overlap.
-const PAGE_ROUTES = [
-  { id: 'page-home', title: 'Home', href: '/', icon: LayoutDashboard },
-  { id: 'page-tracker', title: 'Tracker', href: '/tracker', icon: Globe },
-  { id: 'page-matrix', title: 'Matrix', href: '/#matrix', icon: Network },
-  { id: 'page-ledger', title: 'Ledger', href: '/ledger', icon: BarChart3 },
-  { id: 'page-forecast', title: 'Forecast', href: '/forecast', icon: Telescope },
-  { id: 'page-lexicon', title: 'Lexicon', href: '/lexicon', icon: BookOpen },
-  { id: 'page-diffusion', title: 'Diffusion', href: '/diffusion', icon: GitBranch },
-  { id: 'page-themes', title: 'Themes', href: '/themes', icon: Layers },
-  { id: 'page-laws', title: 'Laws', href: '/laws', icon: Landmark },
-  { id: 'page-ask', title: 'Ask', href: '/ask', icon: MessageCircleQuestion },
-];
+// Every page stays reachable from search, including those outside the six-entry menu.
+const PAGE_ROUTES = [...NAV, { href: '/#matrix', label: 'Ten networks' }, ...OTHER_PAGES, ...DICTIONARY_PAGES];
 
 function buildIndex(isEnglish: boolean, patternList: PatternListItem[]): ResultItem[] {
   const results: ResultItem[] = [];
@@ -82,12 +67,13 @@ function buildIndex(isEnglish: boolean, patternList: PatternListItem[]): ResultI
 
   for (const pg of PAGE_ROUTES) {
     results.push({
-      id: pg.id,
+      id: `page-${pg.href}`,
       type: 'page',
-      title: pg.title,
+      title: pg.label,
+      subtitle: 'note' in pg ? pg.note : undefined,
       href: pg.href,
-      icon: <pg.icon className="w-4 h-4" />,
-      keywords: pg.title.toLowerCase(),
+      icon: <ArrowRight className="w-4 h-4" />,
+      keywords: `${pg.label} ${'note' in pg ? pg.note : ''} ${pg.href}`.toLowerCase(),
     });
   }
 
@@ -158,7 +144,7 @@ export function CommandPalette({
 
   const filtered = useMemo(() => {
     const q = query.trim();
-    if (!q) return allItems.slice(0, 10);
+    if (!q) return allItems.filter((i) => i.type === 'page');
 
     const patternsById = new Map(
       allItems.filter((i) => i.type === 'pattern').map((i) => [i.id, i] as const),
@@ -241,7 +227,7 @@ export function CommandPalette({
     [filtered, selectedIndex, router, onClose, query, onSubmitEmptySelection],
   );
 
-  // When TopBar owns the input, arrow/enter still drive this panel.
+  // When the header owns the input, arrow/enter still drive this panel.
   useEffect(() => {
     if (!open || !hideInput) return;
     function onKey(e: KeyboardEvent) {
@@ -269,14 +255,14 @@ export function CommandPalette({
 
   const typeLabel: Record<ResultItem['type'], string> = {
     pattern: isEnglish ? 'Pattern' : '패턴',
-    lexicon: isEnglish ? 'Lexicon' : '어휘',
+    lexicon: isEnglish ? 'Dictionary' : '어휘',
     page: isEnglish ? 'Page' : '페이지',
   };
 
   const panel = (
     <div
-      className={`relative w-full bg-vault-elevated border border-ink-800/60 shadow-2xl overflow-hidden flex flex-col animate-fade-in ${
-        hideInput ? 'max-w-2xl mx-auto rounded-xl mt-2' : 'max-w-xl rounded-2xl'
+      className={`relative w-full bg-ink-950 border border-ink-700 shadow-panel overflow-hidden flex flex-col animate-fade-in ${
+        hideInput ? 'max-w-xl ml-auto rounded mt-2' : 'max-w-xl rounded'
       }`}
     >
       {!hideInput && (
@@ -310,23 +296,20 @@ export function CommandPalette({
             }}
             className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm text-left transition-colors ${
               selectedIndex === -1
-                ? 'bg-signal-primary/8 text-ink-100'
-                : 'text-ink-400 hover:bg-ink-800/40 hover:text-ink-200'
+                ? 'bg-vault-highlight text-ink-100'
+                : 'text-ink-400 hover:bg-vault-surface hover:text-ink-200'
             }`}
             onMouseEnter={() => setSelectedIndex(-1)}
           >
             <Search className="w-4 h-4 text-signal-primary shrink-0" />
             <div className="flex-1 min-w-0">
               <div className="font-medium truncate">
-                {isEnglish ? `Filter Tracker for “${query.trim()}”` : `트래커에서 “${query.trim()}” 필터`}
+                {isEnglish ? `All patterns matching “${query.trim()}”` : `“${query.trim()}” 전체 패턴 보기`}
               </div>
               <div className="text-xs text-ink-600 truncate">
-                {isEnglish ? 'Show matching patterns in the database' : '데이터베이스에서 일치 패턴 보기'}
+                {isEnglish ? 'Open the full list, filtered' : '전체 목록에서 거르기'}
               </div>
             </div>
-            <span className="text-[10px] font-mono text-ink-700 uppercase shrink-0">
-              {isEnglish ? 'Tracker' : '트래커'}
-            </span>
           </button>
         )}
         {filtered.length === 0 && !query.trim() && (
@@ -336,15 +319,15 @@ export function CommandPalette({
         )}
         {filtered.length === 0 && query.trim() && (
           <div className="px-4 py-6 text-center">
-            <p className="text-ink-600 text-sm">{isEnglish ? 'No jump targets — Enter filters Tracker' : '바로가기 없음 — Enter로 트래커 필터'}</p>
+            <p className="text-ink-600 text-sm">{isEnglish ? 'Nothing found by that name. Press Enter to search the full list.' : '일치 항목 없음. Enter로 전체 목록을 검색합니다.'}</p>
           </div>
         )}
         {filtered.map((item, i) => {
           const active = i === selectedIndex;
           const baseClass = 'flex items-center gap-3 px-4 py-2.5 text-sm transition-colors';
           const activeClass = active
-            ? 'bg-signal-primary/8 text-ink-100'
-            : 'text-ink-400 hover:bg-ink-800/40 hover:text-ink-200';
+            ? 'bg-vault-highlight text-ink-100'
+            : 'text-ink-400 hover:bg-vault-surface hover:text-ink-200';
           const iconClass = active ? 'text-signal-primary' : 'text-ink-600';
           return (
             <Link
@@ -361,46 +344,46 @@ export function CommandPalette({
                   <div className="text-xs text-ink-600 truncate">{highlightQuery(item.subtitle, query)}</div>
                 )}
               </div>
-              <span className="text-[10px] font-mono text-ink-700 uppercase shrink-0">
+              <span className="text-xs text-ink-500 shrink-0">
                 {typeLabel[item.type]}
               </span>
-              <ChevronRight className="w-3.5 h-3.5 text-ink-700 shrink-0" />
+              <ChevronRight className="w-3.5 h-3.5 text-ink-500 shrink-0" />
             </Link>
           );
         })}
       </div>
 
       <div className="flex items-center justify-between px-4 py-2 border-t border-ink-800/60 bg-ink-950/40">
-        <div className="flex items-center gap-3 text-[10px] text-ink-700 font-mono">
+        <div className="flex items-center gap-3 text-xs text-ink-500">
           <span className="inline-flex items-center gap-1">
-            <kbd className="inline-flex items-center justify-center min-w-[1.25rem] h-4 px-1 rounded bg-ink-900/60 border border-ink-800/60 text-ink-400 font-mono text-[9px] font-semibold">↑</kbd>
-            <kbd className="inline-flex items-center justify-center min-w-[1.25rem] h-4 px-1 rounded bg-ink-900/60 border border-ink-800/60 text-ink-400 font-mono text-[9px] font-semibold">↓</kbd>
+            <kbd className="inline-flex items-center justify-center min-w-[1.25rem] h-4 px-1 rounded bg-ink-900/60 border border-ink-800/60 text-ink-400 text-xs font-semibold">↑</kbd>
+            <kbd className="inline-flex items-center justify-center min-w-[1.25rem] h-4 px-1 rounded bg-ink-900/60 border border-ink-800/60 text-ink-400 text-xs font-semibold">↓</kbd>
             <span className="text-ink-600">{isEnglish ? 'Navigate' : '이동'}</span>
           </span>
           <span className="inline-flex items-center gap-1">
-            <kbd className="inline-flex items-center justify-center min-w-[1.25rem] h-4 px-1 rounded bg-ink-900/60 border border-ink-800/60 text-ink-400 font-mono text-[9px] font-semibold">↵</kbd>
+            <kbd className="inline-flex items-center justify-center min-w-[1.25rem] h-4 px-1 rounded bg-ink-900/60 border border-ink-800/60 text-ink-400 text-xs font-semibold">↵</kbd>
             <span className="text-ink-600">{isEnglish ? 'Open' : '열기'}</span>
           </span>
           <span className="inline-flex items-center gap-1">
-            <kbd className="inline-flex items-center justify-center min-w-[1.25rem] h-4 px-1 rounded bg-ink-900/60 border border-ink-800/60 text-ink-400 font-mono text-[9px] font-semibold">esc</kbd>
+            <kbd className="inline-flex items-center justify-center min-w-[1.25rem] h-4 px-1 rounded bg-ink-900/60 border border-ink-800/60 text-ink-400 text-xs font-semibold">esc</kbd>
             <span className="text-ink-600">{isEnglish ? 'Close' : '닫기'}</span>
           </span>
         </div>
         <div className="flex items-center gap-2.5">
           {semStatus === 'loading' && query.trim().length >= 2 && (
-            <span className="flex items-center gap-1 text-[10px] font-mono text-ink-600">
+            <span className="flex items-center gap-1 text-xs text-ink-600">
               <Sparkles className="w-3 h-3 animate-pulse" />
               {isEnglish ? 'loading semantic…' : '의미 검색 로딩…'}
             </span>
           )}
           {semStatus === 'ready' && semantic.q === query.trim() && query.trim().length >= 2 && (
-            <span className="flex items-center gap-1 text-[10px] font-mono text-signal-primary/80">
+            <span className="flex items-center gap-1 text-xs text-signal-primary/80">
               <Sparkles className="w-3 h-3" />
               {isEnglish ? 'semantic' : '의미 검색'}
             </span>
           )}
-          <span className="text-[10px] text-ink-700 font-mono">
-            {filtered.length} {isEnglish ? 'results' : '결과'}
+          <span className="text-xs text-ink-500">
+            {isEnglish ? countLabel(filtered.length, 'result') : `${filtered.length} 결과`}
           </span>
         </div>
       </div>
@@ -410,9 +393,9 @@ export function CommandPalette({
   if (hideInput) {
     return (
       <div className="fixed inset-0 z-[100] animate-fade-in">
-        <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
-        <div className="relative px-4 lg:px-6 pt-14">
-          {panel}
+        <div className="absolute inset-0 bg-ink-100/30" onClick={onClose} />
+        <div className="page relative pointer-events-none pt-14 lg:pt-[4.5rem]">
+          <div className="pointer-events-auto">{panel}</div>
         </div>
       </div>
     );
@@ -420,7 +403,7 @@ export function CommandPalette({
 
   return (
     <div className="fixed inset-0 z-[100] flex items-start justify-center pt-[15vh] px-4 animate-fade-in">
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
+      <div className="absolute inset-0 bg-ink-100/30" onClick={onClose} />
       {panel}
     </div>
   );

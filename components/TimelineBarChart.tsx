@@ -2,28 +2,29 @@
 
 // Recharts is heavy (~250 kB). Isolated here so it can be lazy-loaded via
 // next/dynamic — keeps it out of the /ledger first-load bundle.
-import {
-  Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Cell,
-} from 'recharts';
+import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
-export default function TimelineBarChart({ data }: { data: Array<{ year: number; count: number }> }) {
+export default function TimelineBarChart({
+  data,
+  height = 220,
+}: {
+  data: Array<{ year: number; count: number }>;
+  height?: number;
+}) {
   if (data.length === 0) return null;
+  const tick = { fill: 'var(--text-muted)' };
   return (
-    <ResponsiveContainer width="100%" height={220}>
+    <ResponsiveContainer width="100%" height={height}>
       <BarChart data={data}>
-        <XAxis dataKey="year" stroke="#475569" fontSize={12} tick={{ fill: '#64748b' }} />
-        <YAxis allowDecimals={false} stroke="#475569" fontSize={12} tick={{ fill: '#64748b' }} />
+        <XAxis dataKey="year" stroke="var(--border-hover)" fontSize={12} tick={tick} />
+        <YAxis allowDecimals={false} stroke="var(--border-hover)" fontSize={12} tick={tick} width={36} />
         <Tooltip
-          cursor={{ fill: 'rgba(56, 189, 248, 0.06)' }}
-          contentStyle={{ background: '#0b0f17', border: '1px solid #1e293b', borderRadius: '0.75rem', fontSize: '13px' }}
-          labelStyle={{ color: '#f1f5f9' }}
-          itemStyle={{ color: '#38bdf8' }}
+          cursor={{ fill: 'var(--vault-highlight)' }}
+          contentStyle={{ background: 'var(--ink-950)', border: '1px solid var(--border-hover)', borderRadius: 'var(--radius-md)', fontSize: '13px' }}
+          labelStyle={{ color: 'var(--text-primary)' }}
+          itemStyle={{ color: 'var(--text-secondary)' }}
         />
-        <Bar dataKey="count" radius={[6, 6, 0, 0]}>
-          {data.map((entry, i) => (
-            <Cell key={i} fill={entry.year >= 2024 ? '#38bdf8' : entry.year >= 2020 ? '#38bdf8aa' : '#38bdf866'} />
-          ))}
-        </Bar>
+        <Bar dataKey="count" fill="var(--text-secondary)" />
       </BarChart>
     </ResponsiveContainer>
   );

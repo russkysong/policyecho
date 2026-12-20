@@ -5,9 +5,9 @@ import { analyzePatternNetworks } from '@/lib/pattern-alerts';
 import LedgerContent from './LedgerContent';
 
 export const metadata: Metadata = {
-  title: 'Ledger | PolicyEcho',
+  title: 'Strongest evidence | PolicyEcho',
   description:
-    'The echo ledger — every global signal set beside its Korean implementation, with matched wording, evidence tier, and primary sources.',
+    'Global and Korean policy texts side by side, with matched wording, evidence tier and primary sources.',
 };
 
 /* Build-time hero pick — replicates the client's `exactEchoes[0]` ranking:

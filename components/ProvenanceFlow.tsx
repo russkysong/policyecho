@@ -8,7 +8,7 @@ import { enrichedPatterns, type EnrichedPattern } from '@/lib/pattern-enrichment
 import { NETWORK_CATEGORY_MAP } from '@/lib/matrix-korea-proof';
 import { originFamily, ministryOf, domainLabel } from '@/lib/provenance-taxonomy';
 import type { ConfidenceTier } from '@/lib/confidence-tier';
-import { ExternalLink } from 'lucide-react';
+import { TIER_COLOR } from '@/components/TierBadge';
 
 // ── Column model ────────────────────────────────────────────
 const COLS = ['origin', 'mechanism', 'ministry', 'domain'] as const;
@@ -16,26 +16,10 @@ const COL_TITLES: Record<string, { en: string; ko: string }> = {
   origin: { en: 'Global origin', ko: '글로벌 기원' },
   mechanism: { en: 'Mechanism', ko: '전달 방식' },
   ministry: { en: 'Korean ministry', ko: '한국 부처' },
-  domain: { en: 'Domain', ko: '영역' },
-};
-
-const TIER_HEX: Record<ConfidenceTier, string> = {
-  A: '#34d399', // signal-success
-  B: '#fbbf24', // signal-secondary
-  C: '#f59e0b', // signal-warning
-  D: '#64748b', // signal-muted
+  domain: { en: 'Policy area', ko: '정책 분야' },
 };
 
 const TIER_LABEL: Record<ConfidenceTier, string> = { A: 'Strong', B: 'Moderate', C: 'Limited', D: 'Weak' };
-
-// Per-column identity accent (distinct from the tier hues) — applied to headers
-// and node labels so the four stages read as columns without recoloring nodes.
-const COL_ACCENT: Record<string, string> = {
-  origin: '#38bdf8', // sky
-  mechanism: '#a78bfa', // violet
-  ministry: '#22d3ee', // cyan
-  domain: '#f472b6', // pink
-};
 
 // Mechanism buckets — collapse ~20 raw values into a legible ~7 (+ Other).
 const MECH_GROUPS: { key: string; ko: string; match: string[] }[] = [
@@ -151,7 +135,7 @@ function buildFlow() {
   const nodes = [...nodeMap.values()].sort((a, b) => order.indexOf(a.col) - order.indexOf(b.col) || b.count - a.count);
   const idx = new Map(nodes.map((n, i) => [n.name, i]));
   // Draw weak-evidence links first so strong (tier A) flows render on top and
-  // stand out of the bulk amber, per the "where is evidence strong?" intent.
+  // stand out of the bulk tier-B flow, per the "where is evidence strong?" intent.
   const drawOrder: Record<string, number> = { D: 0, C: 1, B: 2, A: 3 };
   const links = [...linkMap.values()]
     .map((l) => ({
@@ -226,22 +210,21 @@ export function ProvenanceFlow() {
           y={y}
           width={width}
           height={Math.max(height, 2)}
-          fill={TIER_HEX[tier]}
+          fill={TIER_COLOR[tier]}
           fillOpacity={dim ? 0.3 : 0.92}
-          stroke={active ? '#f1f5f9' : 'transparent'}
+          stroke={active ? 'var(--text-primary)' : 'transparent'}
           strokeWidth={active ? 1.5 : 0}
-          rx={1.5}
         />
-        {height >= 8 && (
+        {height >= 11 && (
           <text
             x={isRight ? x - 6 : x + width + 6}
             y={y + height / 2}
             textAnchor={isRight ? 'end' : 'start'}
             dominantBaseline="middle"
-            style={{ fontSize: '10px', fontWeight: 600, pointerEvents: 'none', fill: dim ? '#475569' : COL_ACCENT[node.col] ?? '#e2e8f0' }}
+            style={{ fontSize: '12px', pointerEvents: 'none', fill: dim ? 'var(--text-muted)' : 'var(--text-primary)' }}
           >
             {label}
-            <tspan className="fill-ink-600" style={{ fontSize: '9px' }}> {node.count}</tspan>
+            <tspan style={{ fill: 'var(--text-muted)' }}> {node.count}</tspan>
           </text>
         )}
       </g>
@@ -257,15 +240,15 @@ export function ProvenanceFlow() {
     const touches = selected
       ? [payload.source?.name, payload.target?.name].includes(`${selected.col}|${selected.bucket}`)
       : false;
-    // Weight opacity by evidence tier so the dominant tier-B amber recedes and
+    // Weight opacity by evidence tier so the dominant tier-B flow recedes and
     // strong (A) / notable (D gap) flows read against it.
-    const TIER_OPACITY: Record<ConfidenceTier, number> = { A: 0.6, B: 0.14, C: 0.22, D: 0.12 };
-    const opacity = selected ? (touches ? 0.6 : 0.05) : TIER_OPACITY[payload.tier];
+    const TIER_OPACITY: Record<ConfidenceTier, number> = { A: 0.5, B: 0.18, C: 0.24, D: 0.2 };
+    const opacity = selected ? (touches ? 0.5 : 0.06) : TIER_OPACITY[payload.tier];
     return (
       <path
         d={`M${sourceX},${sourceY} C${sourceControlX},${sourceY} ${targetControlX},${targetY} ${targetX},${targetY}`}
         fill="none"
-        stroke={TIER_HEX[payload.tier]}
+        stroke={TIER_COLOR[payload.tier]}
         strokeWidth={Math.max(linkWidth, 1)}
         strokeOpacity={opacity}
       />
@@ -274,187 +257,145 @@ export function ProvenanceFlow() {
 
   const selDomainLanes = selected?.col === 'domain' ? CATEGORY_TO_LANES[selected.bucket] ?? [] : [];
 
+  const trace = selectedPattern && [
+    {
+      label: isEnglish ? 'Global origin' : '글로벌 기원',
+      value: [originFamily(selectedPattern.echoOrigin[0] ?? ''), selectedPattern.echoOrigin[0]].filter((v, i, a) => v && a.indexOf(v) === i).join(', '),
+    },
+    {
+      label: isEnglish ? 'Mechanism' : '전달 방식',
+      value: mechBucket(selectedPattern.influenceMechanism[0] ?? '')[isEnglish ? 'key' : 'ko'],
+    },
+    {
+      label: isEnglish ? 'Korean ministry' : '한국 부처',
+      value: ministryOf(selectedPattern.koreanAgency[0] ?? '')?.en ?? (isEnglish ? 'Not mapped' : '미매핑'),
+    },
+    { label: isEnglish ? 'Policy area' : '정책 분야', value: domainLabel(selectedPattern.echoCategory, isEnglish) },
+    {
+      label: isEnglish ? 'Governance networks' : '거버넌스 네트워크',
+      value: (CATEGORY_TO_LANES[selectedPattern.echoCategory] ?? []).join(', ') || (isEnglish ? 'None recorded' : '없음'),
+    },
+  ];
+
   return (
-    <div className="grid gap-4 xl:grid-cols-[minmax(0,1.9fr)_minmax(300px,0.42fr)]">
-      <div className="relative overflow-hidden rounded-xl border border-ink-800/60 bg-vault-base p-4 sm:p-5">
-        <div className="mb-2 flex items-center justify-between">
-          <p className="text-[11px] font-mono uppercase tracking-wider text-signal-primary">
-            {isEnglish ? 'Origin → Mechanism → Ministry → Domain' : '기원 → 전달 방식 → 부처 → 영역'}
-          </p>
-          <p className="text-caption font-mono text-ink-600">
-            {isEnglish ? `${included} of ${total} with full provenance` : `${total}건 중 ${included}건 전체 경로 확인`}
-          </p>
-        </div>
-
-        {/* Column headers */}
-        <div className="mb-1 grid grid-cols-4 text-caption font-mono uppercase tracking-wider">
-          {COLS.map((c, i) => (
-            <span
-              key={c}
-              className={i === 3 ? 'text-right' : i === 0 ? 'text-left' : 'text-center'}
-              style={{ color: COL_ACCENT[c] }}
-            >
-              {isEnglish ? COL_TITLES[c].en : COL_TITLES[c].ko}
-            </span>
-          ))}
-        </div>
-
-        <div style={{ width: '100%', height: 800 }}>
-          <ResponsiveContainer>
-            <Sankey
-              data={data}
-              nodePadding={8}
-              nodeWidth={10}
-              iterations={64}
-              margin={{ top: 8, right: 96, bottom: 8, left: 72 }}
-              node={renderNode as never}
-              link={renderLink as never}
-              onClick={handleSankeyClick as never}
-              onMouseEnter={handleSankeyEnter as never}
-              onMouseLeave={handleSankeyLeave as never}
-            />
-          </ResponsiveContainer>
+    <div className="space-y-10">
+      <div>
+        <div className="overflow-x-auto">
+          <div className="min-w-[46rem]">
+            <div className="relative mb-2 h-8 border-b border-ink-700 px-2 text-sm text-ink-500">
+              {COLS.map((c, i) => (
+                <span key={c} className="absolute" style={i === 3 ? { right: 8 } : { left: `calc(8px + ${i} * (100% - 26px) / 3)` }}>
+                  {isEnglish ? COL_TITLES[c].en : COL_TITLES[c].ko}
+                </span>
+              ))}
+            </div>
+            <div style={{ width: '100%', height: 800 }}>
+              <ResponsiveContainer>
+                <Sankey
+                  data={data}
+                  nodePadding={8}
+                  nodeWidth={10}
+                  iterations={64}
+                  margin={{ top: 8, right: 8, bottom: 8, left: 8 }}
+                  node={renderNode as never}
+                  link={renderLink as never}
+                  onClick={handleSankeyClick as never}
+                  onMouseEnter={handleSankeyEnter as never}
+                  onMouseLeave={handleSankeyLeave as never}
+                />
+              </ResponsiveContainer>
+            </div>
+          </div>
         </div>
 
         {/* Hover tooltip — count + evidence-tier breakdown without clicking */}
         {hover && (
           <div
-            className="pointer-events-none fixed z-50 rounded-lg border border-ink-700 bg-ink-950/95 px-3 py-2 shadow-xl backdrop-blur-sm"
+            className="pointer-events-none fixed z-50 rounded border border-ink-700 bg-ink-950 px-3 py-2 text-sm shadow-md"
             style={{ left: hover.x + 14, top: hover.y + 14 }}
           >
-            <div className="flex items-baseline gap-2">
-              <span className="text-[11px] font-mono uppercase tracking-wider" style={{ color: COL_ACCENT[hover.node.col] }}>
-                {isEnglish ? COL_TITLES[hover.node.col].en : COL_TITLES[hover.node.col].ko}
-              </span>
-            </div>
-            <div className="mt-0.5 text-sm font-semibold text-ink-100">
-              {hover.node.col === 'domain' ? domainLabel(hover.node.bucket, isEnglish) : bucketLabel(hover.node, isEnglish)}
-              <span className="ml-1.5 font-mono text-xs text-ink-500">{hover.node.count}</span>
-            </div>
-            <div className="mt-1.5 flex items-center gap-2.5">
+            <div className="font-semibold text-ink-100">{bucketLabel(hover.node, isEnglish)}</div>
+            <div className="text-ink-500">{hover.node.count} {isEnglish ? 'patterns' : '패턴'}</div>
+            <div className="mt-1 flex items-center gap-3">
               {(['A', 'B', 'C', 'D'] as ConfidenceTier[]).map((t) => (
-                <span key={t} className="inline-flex items-center gap-1 text-[11px]" title={TIER_LABEL[t]}>
-                  <span className="inline-block h-2 w-2 rounded-sm" style={{ background: TIER_HEX[t] }} />
-                  <span className="font-mono text-ink-400">{hover.node.tierCounts[t] ?? 0}</span>
+                <span key={t} className="text-ink-400" title={TIER_LABEL[t]}>
+                  <span className="font-semibold" style={{ color: TIER_COLOR[t] }}>{t}</span> {hover.node.tierCounts[t] ?? 0}
                 </span>
               ))}
             </div>
           </div>
         )}
 
-        {/* Tier legend */}
-        <div className="mt-2 flex flex-wrap items-center gap-3 text-caption text-ink-500">
-          <span className="font-mono uppercase tracking-wider text-ink-600">{isEnglish ? 'Evidence' : '증거'}</span>
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-500">
+          <span>{isEnglish ? 'Most common evidence tier:' : '가장 많은 증거 등급:'}</span>
           {(['A', 'B', 'C', 'D'] as ConfidenceTier[]).map((t) => (
             <span key={t} className="inline-flex items-center gap-1.5">
-              <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: TIER_HEX[t] }} />
-              <span className="font-mono">{t}</span>
+              <span className="inline-block h-2.5 w-2.5" style={{ background: TIER_COLOR[t] }} />
+              {t}
             </span>
           ))}
-          <span className="text-ink-600">· {isEnglish ? 'thickness = pattern count · click a node to trace' : '두께 = 패턴 수 · 노드 클릭 시 추적'}</span>
+          <span>{isEnglish ? 'Band width is the number of patterns.' : '띠의 두께는 패턴 수입니다.'}</span>
+          <span className="sm:ml-auto">
+            {isEnglish ? `${included} of ${total} patterns record all four steps` : `${total}건 중 ${included}건에 네 단계가 모두 기록됨`}
+          </span>
         </div>
       </div>
 
-      {/* Sidebar */}
-      <aside className="surface-elevated flex h-full max-h-[860px] flex-col overflow-hidden">
-        <div className="border-b border-ink-800/60 bg-ink-950/35 p-4">
-          <p className="text-[11px] font-mono uppercase tracking-wider text-signal-primary">
-            {selected ? (isEnglish ? COL_TITLES[selected.col].en : COL_TITLES[selected.col].ko) : isEnglish ? 'Selected node' : '선택 노드'}
+      <section className="doc-section">
+        <h3 className="section-title">
+          {selected
+            ? selected.col === 'domain' ? domainLabel(selected.bucket, isEnglish) : selected.bucket
+            : isEnglish ? 'No bar selected' : '선택된 막대 없음'}
+        </h3>
+        {selected && (
+          <p className="text-sm text-ink-500">
+            {isEnglish
+              ? `${COL_TITLES[selected.col].en}, ${filtered.length} ${filtered.length === 1 ? 'pattern' : 'patterns'}`
+              : `${COL_TITLES[selected.col].ko}, 패턴 ${filtered.length}개`}
+            {selDomainLanes.length > 0 && (isEnglish ? `. Governance networks: ${selDomainLanes.join(', ')}` : `. 거버넌스 네트워크: ${selDomainLanes.join(', ')}`)}
           </p>
-          <h4 className="mt-1 text-xl font-semibold text-ink-100">
-            {selected
-              ? selected.col === 'domain'
-                ? domainLabel(selected.bucket, isEnglish)
-                : selected.bucket
-              : isEnglish ? 'Click any node' : '노드를 클릭하세요'}
-          </h4>
-          <p className="mt-2 text-readable-sm text-ink-400">
-            {selected
-              ? isEnglish
-                ? `${filtered.length} pattern${filtered.length === 1 ? '' : 's'} pass through this node.`
-                : `${filtered.length}개 패턴이 이 노드를 통과합니다.`
-              : isEnglish
-                ? 'Select a node in any column to filter the patterns that flow through it and trace their provenance.'
-                : '어느 열에서든 노드를 선택하면 통과하는 패턴을 필터링하고 경로를 추적합니다.'}
-          </p>
-          {selDomainLanes.length > 0 && (
-            <div className="mt-3">
-              <div className="text-caption font-mono uppercase tracking-wider text-ink-600 mb-1">{isEnglish ? 'Kelly lanes' : '켈리 네트워크'}</div>
-              <div className="flex flex-wrap gap-1">
-                {selDomainLanes.map((l) => (
-                  <span key={l} className="rounded border border-signal-secondary/25 bg-signal-secondary/10 px-1.5 py-0.5 text-[10px] text-signal-secondary">
-                    {l.replace(' networks', '')}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
+        )}
 
-        <div className="flex min-h-0 flex-1 flex-col p-4">
-          {selectedPattern && (
-            <div className="mb-4 rounded-xl border border-signal-primary/15 bg-signal-primary/[0.04] p-3.5">
-              <div className="mb-3 flex items-center justify-between gap-3">
-                <div className="text-sm font-semibold leading-snug text-ink-100">
+        {selected && (
+          <div className="mt-5 grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+            <ul className="ruled max-h-[32rem] overflow-y-auto">
+              {filtered.map((r) => {
+                const current = selectedPattern?.id === r.pattern.id;
+                return (
+                  <li key={r.pattern.id}>
+                    <button
+                      type="button"
+                      aria-pressed={current}
+                      onClick={() => setSelectedPatternId(r.pattern.id)}
+                      className={`block w-full px-2 py-3 text-left text-sm ${current ? 'bg-vault-highlight' : 'hover:bg-vault-surface'}`}
+                    >
+                      <span className="block font-medium leading-snug text-ink-100">{r.pattern.echoTitle || r.pattern.topic}</span>
+                      <span className="mt-0.5 text-ink-500 line-clamp-2">
+                        {isEnglish ? r.pattern.globalText : r.pattern.koreanText}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            {selectedPattern && trace && (
+              <div className="order-first lg:order-none">
+                <Link href={`/pattern/${selectedPattern.id}`} className="font-medium text-link">
                   {selectedPattern.echoTitle || selectedPattern.topic}
-                </div>
-                <Link
-                  href={`/pattern/${selectedPattern.id}`}
-                  className="shrink-0 rounded-md border border-signal-primary/20 bg-signal-primary/10 p-2 text-signal-primary transition-colors hover:bg-signal-primary/15"
-                  aria-label={isEnglish ? 'Open pattern detail' : '패턴 상세 열기'}
-                >
-                  <ExternalLink className="h-3.5 w-3.5" />
                 </Link>
-              </div>
-              <div className="space-y-2">
-                {[
-                  { label: isEnglish ? 'Global origin' : '글로벌 기원', value: originFamily(selectedPattern.echoOrigin[0] ?? '') + (selectedPattern.echoOrigin[0] ? ` · ${selectedPattern.echoOrigin[0]}` : '') },
-                  { label: isEnglish ? 'Mechanism' : '전달 방식', value: isEnglish ? mechBucket(selectedPattern.influenceMechanism[0] ?? '').key : mechBucket(selectedPattern.influenceMechanism[0] ?? '').ko },
-                  { label: isEnglish ? 'Korean ministry' : '한국 부처', value: ministryOf(selectedPattern.koreanAgency[0] ?? '')?.en ?? (isEnglish ? 'Not mapped' : '미매핑') },
-                  { label: isEnglish ? 'Domain → Kelly lane(s)' : '영역 → 켈리 네트워크', value: `${domainLabel(selectedPattern.echoCategory, isEnglish)} · ${(CATEGORY_TO_LANES[selectedPattern.echoCategory] ?? []).map((l) => l.replace(' networks', '')).join(', ') || '—'}` },
-                ].map((row, i, arr) => (
-                  <div key={row.label} className="grid grid-cols-[18px_1fr] gap-2">
-                    <div className="flex flex-col items-center">
-                      <span className="mt-1 h-2 w-2 rounded-full bg-signal-primary" />
-                      {i < arr.length - 1 && <span className="mt-1 h-full min-h-4 w-px bg-ink-800" />}
+                <dl className="ruled mt-3 text-sm">
+                  {trace.map((row) => (
+                    <div key={row.label} className="py-2">
+                      <dt className="text-ink-500">{row.label}</dt>
+                      <dd className="text-ink-200">{row.value}</dd>
                     </div>
-                    <div>
-                      <div className="text-[10px] font-mono uppercase tracking-wider text-ink-600">{row.label}</div>
-                      <div className="mt-0.5 text-[13px] leading-snug text-ink-200">{row.value}</div>
-                    </div>
-                  </div>
-                ))}
+                  ))}
+                </dl>
               </div>
-            </div>
-          )}
-
-          <div className="flex-1 overflow-y-auto space-y-2 pr-1 custom-scrollbar">
-            {filtered.map((r) => (
-              <button
-                key={r.pattern.id}
-                type="button"
-                onClick={() => setSelectedPatternId(r.pattern.id)}
-                className={`block w-full rounded-lg border p-3 text-left transition-all ${
-                  selectedPattern?.id === r.pattern.id
-                    ? 'border-signal-primary/30 bg-signal-primary/[0.07]'
-                    : 'border-ink-800/60 bg-ink-900/40 hover:border-signal-primary/25 hover:bg-ink-800/40'
-                }`}
-              >
-                <p className="text-sm font-semibold leading-snug text-ink-100 line-clamp-2">{r.pattern.topic}</p>
-                <p className="mt-1 line-clamp-2 text-readable-sm text-ink-500">
-                  {isEnglish ? r.pattern.globalText : r.pattern.koreanText}
-                </p>
-              </button>
-            ))}
-            {selected && filtered.length === 0 && (
-              <p className="text-readable-sm text-ink-600 text-center py-6">{isEnglish ? 'No patterns.' : '패턴 없음.'}</p>
-            )}
-            {!selected && (
-              <p className="text-readable-sm text-ink-600 text-center py-10">{isEnglish ? 'No node selected.' : '선택된 노드 없음.'}</p>
             )}
           </div>
-        </div>
-      </aside>
+        )}
+      </section>
     </div>
   );
 }

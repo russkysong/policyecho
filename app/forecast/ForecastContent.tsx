@@ -1,9 +1,10 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import Link from 'next/link';
-import { ExternalLink, TrendingUp, AlertTriangle, Radio, Target, Clock } from 'lucide-react';
+import { useMemo, useState, type ReactNode } from 'react';
+import PageHeader from '@/components/PageHeader';
+import { Spread } from '@/components/Facing';
 import { useLocale } from '@/lib/locale-context';
+import { forecastHeadings } from '@/lib/facing-title';
 import {
   predictedPatterns,
   predictedCategoryLabel,
@@ -20,203 +21,168 @@ function hostLabel(url: string): string {
   }
 }
 
-/* Colour-graded likelihood badge — very high = amber high-signal, stepping down to muted. */
-const LIKELIHOOD_META: Record<
-  PredictedLikelihood,
-  { labelEn: string; labelKo: string; cls: string }
-> = {
-  'very high': {
-    labelEn: 'Very high',
-    labelKo: '매우 높음',
-    cls: 'text-signal-secondary bg-signal-secondary/12 border-signal-secondary/35',
-  },
-  high: {
-    labelEn: 'High',
-    labelKo: '높음',
-    cls: 'text-signal-warning bg-signal-warning/10 border-signal-warning/30',
-  },
-  medium: {
-    labelEn: 'Medium',
-    labelKo: '중간',
-    cls: 'text-ink-300 bg-ink-800/60 border-ink-700/60',
-  },
+/** Same words as the Forecast section on Home. */
+const LIKELIHOOD_LABEL: Record<PredictedLikelihood, { en: string; ko: string }> = {
+  'very high': { en: 'Very likely', ko: '가능성 매우 높음' },
+  high: { en: 'Likely', ko: '가능성 높음' },
+  medium: { en: 'Possible', ko: '가능성 있음' },
 };
 
 const LIKELIHOOD_ORDER: PredictedLikelihood[] = ['very high', 'high', 'medium'];
 
-function Breadcrumb() {
+function Sources({ urls }: { urls: string[] }) {
   const { isEnglish } = useLocale();
-  return (
-    <nav className="flex items-center gap-2 text-xs mb-5">
-      <Link href="/" className="text-ink-500 hover:text-signal-primary">
-        {isEnglish ? 'Home' : '홈'}
-      </Link>
-      <span className="text-ink-800">/</span>
-      <span className="text-ink-500">{isEnglish ? 'Forecast' : '예측'}</span>
-    </nav>
-  );
-}
-
-function SourceLinks({
-  label,
-  urls,
-}: {
-  label: string;
-  urls: string[];
-}) {
   if (urls.length === 0) return null;
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-mono leading-relaxed">
-      <span className="inline-flex items-center gap-1.5 text-ink-600 uppercase tracking-wider">
-        <ExternalLink className="w-3 h-3" />
-        {label}
-      </span>
+    <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+      <span className="text-ink-500">{isEnglish ? 'Sources' : '출처'}</span>
       {urls.map((url, i) => (
-        <a
-          key={`${url}-${i}`}
-          href={url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-signal-primary hover:underline break-all"
-        >
+        <a key={`${url}-${i}`} href={url} target="_blank" rel="noopener noreferrer" className="text-link break-all">
           {hostLabel(url)}
         </a>
       ))}
+    </p>
+  );
+}
+
+function Passage({ label, children, urls, className = '' }: { label: string; children: ReactNode; urls?: string[]; className?: string }) {
+  return (
+    <div className={className}>
+      <h4 className="text-sm text-ink-500">{label}</h4>
+      <div className="mt-1 max-w-[36rem] text-readable text-ink-300">{children}</div>
+      {urls && <Sources urls={urls} />}
     </div>
   );
 }
 
-function LikelihoodBadge({ likelihood }: { likelihood: PredictedLikelihood }) {
+function ForecastEntry({ pattern }: { pattern: PredictedPattern }) {
   const { isEnglish } = useLocale();
-  const meta = LIKELIHOOD_META[likelihood];
+  const p = pattern.prediction;
+  const heads = forecastHeadings(pattern.topic);
+  const [open, setOpen] = useState(false);
+
   return (
-    <span
-      className={`inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold uppercase tracking-wider px-2 py-1 rounded border ${meta.cls}`}
-      title={isEnglish ? 'Forecast likelihood — not a probability, an analyst estimate.' : '예측 가능성 — 확률이 아닌 분석가 추정치.'}
-    >
-      <TrendingUp className="w-3 h-3" />
-      {isEnglish ? meta.labelEn : meta.labelKo}
-    </span>
+    <article id={pattern.id} className="scroll-mt-24 leaf-run pb-14 lg:pb-20" aria-labelledby={`${pattern.id}-title`}>
+      <Spread
+        rule
+        className="pt-5 max-lg:[&>.leaf-r]:hidden"
+        left={
+          <>
+            <h3 id={`${pattern.id}-title`} className="facing-head lg:text-[1.5rem] lg:leading-[1.25]">{heads.global}</h3>
+            <p className="mt-1.5 text-sm text-ink-500">
+              {[predictedCategoryLabel(pattern.echoCategory, isEnglish), pattern.echoOrigin.join(', ')].filter(Boolean).join(' · ')}
+            </p>
+            <p className="mt-1 text-ink-400 lg:hidden">→ {heads.korean}</p>
+          </>
+        }
+        centre={
+          <>
+            <span className="font-semibold text-ink-100 font-mono-num">{p.estimatedWindow}</span>
+            <span>{isEnglish ? LIKELIHOOD_LABEL[p.likelihood].en : LIKELIHOOD_LABEL[p.likelihood].ko}</span>
+          </>
+        }
+        right={<p className="facing-head !font-normal text-ink-400 lg:text-[1.5rem] lg:leading-[1.25]">{heads.korean}</p>}
+      />
+      <Spread
+        className="pt-6"
+        left={
+          <Passage label={isEnglish ? 'Global practice' : '글로벌 관행'} urls={pattern.globalEvidence}>
+            {pattern.globalTrend}
+          </Passage>
+        }
+        right={
+          <>
+            <Passage label={isEnglish ? 'Already reaching people in Korea' : '이미 한국에 도달한 부분'} urls={pattern.defactoEvidence}>
+              {pattern.defactoAdoption}
+            </Passage>
+            <Passage label={isEnglish ? 'What Korean law does not yet say, as we read it' : '아직 한국 법에 없는 것(저희 해석)'} urls={pattern.domesticGapEvidence} className="mt-6">
+              {pattern.domesticGapText}
+            </Passage>
+          </>
+        }
+      />
+      <div className="page lg:hidden">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={`${pattern.id}-reasons`}
+          onClick={() => setOpen((v) => !v)}
+          className="mt-6 flex min-h-[2.75rem] w-full items-center justify-between border-y border-ink-800 text-left text-ink-300"
+        >
+          <span>{isEnglish ? 'Why we expect it, and signals to watch' : '예측 이유와 주시 신호'}</span>
+          <span aria-hidden className="text-ink-500">{open ? '−' : '+'}</span>
+        </button>
+      </div>
+      <Spread
+        className={`pt-8 ${open ? '' : 'max-lg:hidden'}`}
+        id={`${pattern.id}-reasons`}
+        left={
+          <Passage label={isEnglish ? 'Why we expect it' : '예측 이유'}>
+            {p.rationale}
+          </Passage>
+        }
+        right={
+          <>
+            <Passage label={isEnglish ? 'Likely route into Korean law' : '예상 경로'}>{p.expectedVector}</Passage>
+            {p.watchSignals.length > 0 && (
+              <Passage label={isEnglish ? 'Signals to watch' : '주시 신호'} className="mt-6">
+                <ul className="list-disc space-y-1 pl-5 marker:text-ink-600">
+                  {p.watchSignals.map((signal, i) => <li key={i}>{signal}</li>)}
+                </ul>
+              </Passage>
+            )}
+          </>
+        }
+      />
+    </article>
   );
 }
 
-function ForecastCard({ pattern }: { pattern: PredictedPattern }) {
+type Group = { level: PredictedLikelihood; items: PredictedPattern[] };
+type ContentsRow = { level: PredictedLikelihood; count: number; continued: boolean; items: PredictedPattern[] };
+
+/** Half the entries on each page; a group that crosses the gutter is headed again as continued. */
+function splitContents(groups: Group[]): { left: ContentsRow[]; right: ContentsRow[] } {
+  const total = groups.reduce((n, g) => n + g.items.length, 0);
+  const half = Math.ceil(total / 2);
+  const left: ContentsRow[] = [];
+  const right: ContentsRow[] = [];
+  let seen = 0;
+  for (const g of groups) {
+    const room = Math.max(0, half - seen);
+    const a = g.items.slice(0, room);
+    const b = g.items.slice(room);
+    if (a.length) left.push({ level: g.level, count: g.items.length, continued: false, items: a });
+    if (b.length) right.push({ level: g.level, count: g.items.length, continued: a.length > 0, items: b });
+    seen += g.items.length;
+  }
+  return { left, right };
+}
+
+function ContentsColumn({ rows }: { rows: ContentsRow[] }) {
   const { isEnglish } = useLocale();
-  const p = pattern.prediction;
-
   return (
-    <article className="evidence-card p-4 sm:p-6">
-      {/* Header */}
-      <div className="flex flex-col items-start gap-3 mb-4 sm:flex-row sm:justify-between">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold uppercase tracking-[0.16em] text-ink-500">
-            <span className="w-1.5 h-1.5 rounded-full bg-signal-secondary/70" />
-            {isEnglish ? 'Forecast' : '예측'}
-          </span>
-          <span className="text-[11px] font-mono uppercase tracking-wider text-ink-500">
-            {predictedCategoryLabel(pattern.echoCategory, isEnglish)}
-          </span>
-        </div>
-        <LikelihoodBadge likelihood={p.likelihood} />
-      </div>
-
-      <h3 className="text-base sm:text-lg font-bold text-ink-100 leading-snug mb-4">
-        {pattern.topic}
-      </h3>
-
-      {/* Global trend */}
-      <div className="mb-4">
-        <div className="text-[11px] font-mono uppercase tracking-wider text-ink-600 mb-1.5">
-          {isEnglish ? 'Global trend' : '글로벌 추세'}
-        </div>
-        <p className="text-sm sm:text-[0.9375rem] text-ink-300 leading-relaxed">{pattern.globalTrend}</p>
-        {pattern.echoOrigin.length > 0 && (
-          <div className="mt-2.5 flex flex-wrap gap-1.5">
-            {pattern.echoOrigin.map(origin => (
-              <span key={origin} className="badge badge-secondary">
-                {origin}
-              </span>
+    <>
+      {rows.map((r) => (
+        <div key={r.level} className={r.continued ? 'lg:mt-5' : 'mt-5'}>
+          <h3 className={`text-sm text-ink-500 ${r.continued ? 'max-lg:hidden' : ''}`}>
+            {isEnglish ? LIKELIHOOD_LABEL[r.level].en : LIKELIHOOD_LABEL[r.level].ko}
+            {r.continued ? (isEnglish ? ', continued' : ' (계속)') : ` · ${r.count}`}
+          </h3>
+          <ul className="mt-1">
+            {r.items.map((f) => (
+              <li key={f.id}>
+                <a href={`#${f.id}`} className="group flex min-h-[2.25rem] items-end gap-2 py-1 hover:text-signal-primary">
+                  <span>{forecastHeadings(f.topic).global}</span>
+                  <span aria-hidden className="mb-[0.4em] min-w-4 flex-1 border-b border-dotted border-ink-700" />
+                  <span className="whitespace-nowrap text-sm text-ink-500 font-mono-num group-hover:text-signal-primary">{f.prediction.estimatedWindow}</span>
+                </a>
+              </li>
             ))}
-          </div>
-        )}
-        <div className="mt-2.5">
-          <SourceLinks label={isEnglish ? 'Trend sources' : '추세 출처'} urls={pattern.globalEvidence} />
+          </ul>
         </div>
-      </div>
-
-      {/* De facto adoption — the compelling "already here via foreign rails" evidence */}
-      <div className="mb-4 rounded-xl border border-signal-primary/25 bg-signal-primary/[0.05] p-4">
-        <div className="flex items-center gap-1.5 text-[11px] font-mono font-semibold uppercase tracking-wider text-signal-primary mb-2">
-          <Radio className="w-3 h-3" />
-          {isEnglish ? 'Already happening — via foreign rails' : '이미 진행 중 — 해외 경로로'}
-        </div>
-        <p className="text-sm sm:text-[0.9375rem] text-ink-200 leading-relaxed">{pattern.defactoAdoption}</p>
-        <div className="mt-2.5">
-          <SourceLinks
-            label={isEnglish ? 'De-facto evidence' : '사실상 증거'}
-            urls={pattern.defactoEvidence}
-          />
-        </div>
-      </div>
-
-      {/* Domestic gap — what Korean law hasn't done */}
-      <div className="mb-4 rounded-xl border border-ink-800/60 bg-ink-950/50 p-4">
-        <div className="flex items-center gap-1.5 text-[11px] font-mono font-semibold uppercase tracking-wider text-ink-500 mb-2">
-          <AlertTriangle className="w-3 h-3" />
-          {isEnglish ? 'The domestic gap' : '국내 공백'}
-        </div>
-        <p className="text-sm sm:text-[0.9375rem] text-ink-300 leading-relaxed">{pattern.domesticGapText}</p>
-        <div className="mt-2.5">
-          <SourceLinks
-            label={isEnglish ? 'Gap sources' : '공백 출처'}
-            urls={pattern.domesticGapEvidence}
-          />
-        </div>
-      </div>
-
-      {/* Prediction block */}
-      <div className="pt-4 border-t border-ink-900/60">
-        <div className="text-[11px] font-mono uppercase tracking-wider text-ink-600 mb-2.5">
-          {isEnglish ? 'The forecast — reasoning' : '예측 — 근거'}
-        </div>
-        <p className="text-sm sm:text-[0.9375rem] text-ink-300 leading-relaxed">{p.rationale}</p>
-
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-lg border border-ink-800/60 bg-ink-900/30 p-3">
-            <div className="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-ink-600 mb-1.5">
-              <Target className="w-3 h-3" />
-              {isEnglish ? 'Expected vector' : '예상 경로'}
-            </div>
-            <p className="text-sm text-ink-400 leading-relaxed">{p.expectedVector}</p>
-          </div>
-          <div className="rounded-lg border border-ink-800/60 bg-ink-900/30 p-3">
-            <div className="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-ink-600 mb-1.5">
-              <Clock className="w-3 h-3" />
-              {isEnglish ? 'Estimated window' : '예상 시기'}
-            </div>
-            <p className="text-sm text-ink-200 font-mono">{p.estimatedWindow}</p>
-          </div>
-        </div>
-
-        {p.watchSignals.length > 0 && (
-          <div className="mt-4">
-            <div className="text-[11px] font-mono uppercase tracking-wider text-ink-600 mb-2">
-              {isEnglish ? 'Watch signals' : '주시 신호'}
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {p.watchSignals.map((signal, i) => (
-                <span
-                  key={i}
-                  className="rounded bg-ink-800/60 px-2.5 py-1.5 text-xs text-ink-400 border border-ink-800/40 leading-snug"
-                >
-                  {signal}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-    </article>
+      ))}
+    </>
   );
 }
 
@@ -224,152 +190,62 @@ export default function ForecastContent() {
   const { isEnglish } = useLocale();
   const [activeCategory, setActiveCategory] = useState<string>('all');
 
-  const categories = useMemo(() => {
-    const seen = new Set<string>();
-    for (const p of predictedPatterns) seen.add(p.echoCategory);
-    return [...seen];
-  }, []);
-
-  const counts = useMemo(() => {
-    const map = new Map<PredictedLikelihood, number>();
-    for (const p of predictedPatterns) {
-      const k = p.prediction.likelihood;
-      map.set(k, (map.get(k) ?? 0) + 1);
-    }
-    return map;
-  }, []);
+  const categories = useMemo(() => [...new Set(predictedPatterns.map((p) => p.echoCategory))], []);
 
   const visible = useMemo(() => {
-    const filtered =
-      activeCategory === 'all'
-        ? predictedPatterns
-        : predictedPatterns.filter(p => p.echoCategory === activeCategory);
-    return [...filtered].sort(
-      (a, b) => LIKELIHOOD_RANK[a.prediction.likelihood] - LIKELIHOOD_RANK[b.prediction.likelihood]
-    );
+    const filtered = activeCategory === 'all' ? predictedPatterns : predictedPatterns.filter((p) => p.echoCategory === activeCategory);
+    return [...filtered].sort((a, b) => LIKELIHOOD_RANK[a.prediction.likelihood] - LIKELIHOOD_RANK[b.prediction.likelihood]);
   }, [activeCategory]);
 
-  // Group the visible set by likelihood, very high first.
-  const groups = useMemo(() => {
-    return LIKELIHOOD_ORDER.map(level => ({
-      level,
-      items: visible.filter(p => p.prediction.likelihood === level),
-    })).filter(g => g.items.length > 0);
-  }, [visible]);
+  const groups = useMemo(
+    () => LIKELIHOOD_ORDER.map((level) => ({ level, items: visible.filter((p) => p.prediction.likelihood === level) })).filter((g) => g.items.length > 0),
+    [visible]
+  );
+
+  const contents = useMemo(() => splitContents(groups), [groups]);
 
   return (
-    <div className="min-h-[calc(100dvh-3.5rem)]">
-      <header className="px-4 sm:px-6 pt-8 sm:pt-12 pb-6 sm:pb-8 max-w-7xl mx-auto">
-        <Breadcrumb />
-        <div className="inline-flex items-center gap-2 mb-4">
-          <span className="w-1.5 h-1.5 rounded-full bg-signal-secondary" />
-          <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.16em] text-ink-500">
-            {isEnglish ? 'Not-yet echoes' : '아직 아닌 패턴'}
-          </span>
-        </div>
-        <h1 className="max-w-3xl text-2xl sm:text-4xl font-extrabold tracking-tight text-ink-100 leading-tight sm:leading-[1.1]">
-          {isEnglish ? (
-            <>
-              What Korean law hasn’t codified <span className="text-signal-secondary">yet</span>.
-            </>
-          ) : (
-            <>
-              한국 법이 <span className="text-signal-secondary">아직</span> 성문화하지 않은 것.
-            </>
-          )}
-        </h1>
-        <p className="mt-4 max-w-2xl text-readable-sm text-ink-400">
+    <div className="pb-8">
+      <PageHeader crumb={isEnglish ? 'Forecast' : '예측'} title={isEnglish ? 'What Korea may adopt next' : '한국이 다음에 받아들일 수 있는 것'}>
+        <p>
           {isEnglish
-            ? 'The practice is already here — arriving through foreign platforms and global standards. Korean domestic law hasn’t caught up. That gap is what these forecasts read as codification pressure.'
-            : '관행은 이미 여기 있습니다 — 해외 플랫폼과 글로벌 표준을 통해 들어옵니다. 한국 국내법은 아직 따라잡지 못했습니다. 그 공백이 성문화 압력으로 읽힙니다.'}
+            ? `These ${predictedPatterns.length} entries are our forecasts, not recorded cases. Each describes a global practice that already reaches people in Korea through foreign platforms or standards, says what Korean law does not yet cover as we read it, and estimates when and how likely codification is. Likelihood is our judgement, not a calculated probability.`
+            : `아래 ${predictedPatterns.length}개 항목은 기록된 사례가 아니라 저희의 예측입니다. 해외 플랫폼이나 표준을 통해 이미 한국에 도달한 글로벌 관행, 저희가 읽은 한국 법의 공백, 성문화 시기와 가능성을 적었습니다. 가능성은 계산된 확률이 아니라 저희의 판단입니다.`}
         </p>
-      </header>
+        <p className="mt-4 max-lg:hidden">
+          {isEnglish
+            ? 'On each spread the left page gives the global practice and why we expect Korea to follow; the right page gives what already reaches people in Korea, what Korean law does not yet say, and the signs to watch. The column between gives the expected window and how likely we think it is.'
+            : '각 펼침면의 왼쪽은 글로벌 관행과 예측 이유, 오른쪽은 이미 한국에 도달한 부분, 아직 법에 없는 것, 지켜볼 신호입니다. 가운데에는 예상 시기와 가능성을 적었습니다.'}
+        </p>
+      </PageHeader>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-16 sm:pb-20 space-y-5 sm:space-y-6">
-        {/* Epistemic caveat — these are forecasts, not confirmed law. */}
-        <div className="rounded-xl border border-signal-warning/25 bg-signal-warning/[0.04] p-4 flex items-start gap-3">
-          <AlertTriangle className="w-4 h-4 text-signal-warning shrink-0 mt-0.5" />
-          <div>
-            <p className="text-sm text-ink-200 leading-relaxed font-medium">
-              {isEnglish
-                ? 'These are forecasts, not law.'
-                : '이것들은 예측이며, 법이 아닙니다.'}
-            </p>
-            <p className="text-sm text-ink-400 leading-relaxed mt-1">
-              {isEnglish
-                ? `None of the ${predictedPatterns.length} items below is enacted Korean law. Each is a hypothesis that a global trend — already reaching Koreans through foreign rails — will eventually be codified domestically. Every prediction shows its reasoning, evidence, and the signals to watch. Open the sources and judge the gap yourself.`
-                : `아래 ${predictedPatterns.length}개 항목 중 어느 것도 제정된 한국 법이 아닙니다. 각 항목은 이미 해외 경로로 한국인에게 도달한 글로벌 추세가 국내에서 성문화될 것이라는 가설입니다. 모든 예측은 근거·증거·주시 신호를 함께 제시합니다. 출처를 열어 공백을 직접 판단하세요.`}
-            </p>
-          </div>
+      <div className="page">
+        <div className="flex gap-x-5 overflow-x-auto border-b border-ink-800 scrollbar-hide" role="group" aria-label={isEnglish ? 'Policy area' : '정책 분야'}>
+          {['all', ...categories].map((cat) => (
+            <button key={cat} type="button" aria-pressed={activeCategory === cat} onClick={() => setActiveCategory(cat)} className="tab whitespace-nowrap">
+              {cat === 'all' ? (isEnglish ? 'All areas' : '전체') : predictedCategoryLabel(cat, isEnglish)}
+            </button>
+          ))}
         </div>
-
-        {/* Likelihood summary */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {LIKELIHOOD_ORDER.map(level => {
-            const meta = LIKELIHOOD_META[level];
-            return (
-              <div key={level} className="evidence-card p-4">
-                <div className={`inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold uppercase tracking-wider px-2 py-1 rounded border ${meta.cls} mb-2`}>
-                  {isEnglish ? meta.labelEn : meta.labelKo}
-                </div>
-                <div className="text-2xl font-bold text-ink-100 font-mono">{counts.get(level) ?? 0}</div>
-                <div className="text-sm text-ink-600 font-mono mt-1">
-                  {isEnglish ? 'forecasts' : '예측'}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Category filter — mirrors the tracker tab styling */}
-        <div className="surface p-1.5 w-fit max-w-full overflow-x-auto">
-          <div className="flex gap-1">
-            {['all', ...categories].map(cat => {
-              const active = activeCategory === cat;
-              return (
-                <button
-                  key={cat}
-                  onClick={() => setActiveCategory(cat)}
-                  className={`whitespace-nowrap px-3 py-2 rounded-lg text-sm font-medium transition-all ${
-                    active
-                      ? 'bg-signal-primary/10 text-signal-primary border border-signal-primary/20'
-                      : 'text-ink-500 hover:text-ink-300 hover:bg-ink-800/40 border border-transparent'
-                  }`}
-                >
-                  {cat === 'all'
-                    ? isEnglish
-                      ? 'All'
-                      : '전체'
-                    : predictedCategoryLabel(cat, isEnglish)}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Grouped forecast cards */}
-        {groups.map(group => {
-          const meta = LIKELIHOOD_META[group.level];
-          return (
-            <section key={group.level} className="space-y-4">
-              <div className="flex flex-wrap items-center gap-3">
-                <span className={`inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold uppercase tracking-wider px-2 py-1 rounded border ${meta.cls}`}>
-                  {isEnglish ? meta.labelEn : meta.labelKo} {isEnglish ? 'likelihood' : '가능성'}
-                </span>
-                <span className="text-xs text-ink-600 font-mono">
-                  {group.items.length} {isEnglish ? 'forecasts' : '예측'}
-                </span>
-                <div className="flex-1 h-px bg-ink-900/60" />
-              </div>
-              <div className="grid gap-5 lg:grid-cols-2">
-                {group.items.map(p => (
-                  <ForecastCard key={p.id} pattern={p} />
-                ))}
-              </div>
-            </section>
-          );
-        })}
       </div>
+
+      <nav aria-labelledby="forecast-contents" className="pt-10 pb-16 lg:pb-20">
+        <div className="page">
+          <h2 id="forecast-contents" className="facing-head lg:text-[1.5rem]">{isEnglish ? 'Contents' : '차례'}</h2>
+        </div>
+        <Spread
+          sides="loose"
+          left={<ContentsColumn rows={contents.left} />}
+          right={<ContentsColumn rows={contents.right} />}
+          className="[&_.leaf-r]:max-lg:mt-0"
+        />
+      </nav>
+
+      {groups.map((g) => (
+        <section key={g.level} aria-label={isEnglish ? LIKELIHOOD_LABEL[g.level].en : LIKELIHOOD_LABEL[g.level].ko}>
+          {g.items.map((f) => <ForecastEntry key={f.id} pattern={f} />)}
+        </section>
+      ))}
     </div>
   );
 }

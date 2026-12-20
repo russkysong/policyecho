@@ -37,8 +37,8 @@ export function KeyboardShortcuts() {
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center px-4"
     >
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setOpen(false)} />
-      <div className="relative w-full max-w-sm surface-elevated p-5 rounded-2xl border border-ink-800/60"
+      <div className="absolute inset-0 bg-ink-100/30" onClick={() => setOpen(false)} />
+      <div className="relative w-full max-w-sm surface p-5"
       >
         <div className="flex items-center justify-between mb-4"
         >
@@ -50,7 +50,7 @@ export function KeyboardShortcuts() {
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="p-1.5 rounded-md hover:bg-ink-800/60 text-ink-500 transition-colors"
+            className="p-1.5 rounded hover:bg-ink-800/60 text-ink-500 transition-colors"
             aria-label={isEnglish ? 'Close' : '닫기'}
           >
             <X className="w-4 h-4" />
@@ -68,7 +68,7 @@ export function KeyboardShortcuts() {
                 {s.keys.map((k, ki) => (
                   <kbd
                     key={ki}
-                    className="inline-flex items-center justify-center min-w-[1.5rem] h-5 px-1 rounded bg-ink-900/60 border border-ink-800/60 text-ink-300 font-mono text-[10px] font-semibold"
+                    className="inline-flex items-center justify-center min-w-[1.5rem] h-5 px-1 rounded bg-ink-900/60 border border-ink-800/60 text-ink-300 font-mono text-xs font-semibold"
                   >
                     {k}
                   </kbd>
@@ -78,7 +78,7 @@ export function KeyboardShortcuts() {
           ))}
         </div>
 
-        <p className="mt-4 text-[10px] text-ink-600 text-center"
+        <p className="mt-4 text-xs text-ink-600 text-center"
         >
           {isEnglish ? 'Press Shift + ? anytime to toggle' : '언제든 Shift + ?를 눌러 토글'}
         </p>

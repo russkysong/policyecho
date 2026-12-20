@@ -4,12 +4,13 @@ import { EVIDENCE_LABELS, type ConfidenceTier } from '@/lib/confidence-tier';
 import { useLocale } from '@/lib/locale-context';
 
 /* Strength is shown as an evidence tier (A strongest), never a percentage.
-   Single source of truth for the tier chip used across the app. */
-const TIER_CLASS: Record<string, string> = {
-  A: 'text-signal-success bg-signal-success/10 border-signal-success/30',
-  B: 'text-signal-secondary bg-signal-secondary/10 border-signal-secondary/30',
-  C: 'text-signal-warning bg-signal-warning/10 border-signal-warning/30',
-  D: 'text-ink-400 bg-ink-800/60 border-ink-700/60',
+   Single source of truth for the tier mark used across the app. */
+/** Fill colours for the same tiers in charts. */
+export const TIER_COLOR: Record<ConfidenceTier, string> = {
+  A: '#17150f',
+  B: '#69645a',
+  C: '#a39c8d',
+  D: '#cfcac0',
 };
 
 export default function TierBadge({
@@ -26,11 +27,10 @@ export default function TierBadge({
   const short = full.split(' — ')[0];
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] font-mono font-semibold whitespace-nowrap ${TIER_CLASS[tier] ?? TIER_CLASS.D} ${className}`}
+      className={`text-sm font-semibold whitespace-nowrap text-ink-100 ${className}`}
       title={full}
     >
-      {tier}
-      {showLabel && <span className="font-medium">{short}</span>}
+      {showLabel ? `${tier}: ${short}` : tier}
     </span>
   );
 }

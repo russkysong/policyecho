@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import { patterns } from '@/lib/patterns';
-import { getEnrichedPattern, ECHO_CATEGORIES, archivedSnapshot, archiveMatchQuality } from '@/lib/pattern-enrichment';
+import { enrichedPatterns, getEnrichedPattern, ECHO_CATEGORIES, archivedSnapshot, archiveMatchQuality, type EnrichedPattern } from '@/lib/pattern-enrichment';
+import { facingTitle } from '@/lib/facing-title';
 import { getRelatedPatterns, calculateEchoStrength } from '@/lib/pattern-relationships';
 import { getSemanticNeighbors } from '@/lib/semantic-neighbors';
 import { generatePatternMarkdown } from '@/lib/export-utils';
 import EchoEvidenceBriefSSR from '@/components/EchoEvidenceBriefSSR';
-import PatternDetailClient, { type RelatedDisplay, type RelatedDyadic, type SemanticNeighborDisplay } from './PatternDetailClient';
+import PatternDetailClient, { type NextPattern, type RelatedDisplay, type RelatedDyadic, type SemanticNeighborDisplay } from './PatternDetailClient';
 import draftPatterns from '@/stages/01_discovery/output/draft_patterns.json';
 
 // verificationNotes only exist in the discovery-stage draft artifact; joined
@@ -13,6 +14,26 @@ import draftPatterns from '@/stages/01_discovery/output/draft_patterns.json';
 function getVerificationNotes(id: string): string[] {
   const rec = (draftPatterns as { id?: string; verificationNotes?: string[] }[]).find(p => p.id === id);
   return rec?.verificationNotes ?? [];
+}
+
+function headings(p: EnrichedPattern) {
+  const { left, right } = facingTitle(p);
+  return { left, right };
+}
+
+/** Order within a policy area: evidence tier, then confidence, then id so the sequence never shifts between builds. */
+function nextInArea(id: string, area: string): NextPattern {
+  const inArea = enrichedPatterns
+    .filter((p) => p.echoCategory === area)
+    .sort((a, b) =>
+      a.confidenceTier.localeCompare(b.confidenceTier) || b.confidence - a.confidence || a.id.localeCompare(b.id));
+  const index = inArea.findIndex((p) => p.id === id);
+  const next = inArea.length > 1 ? inArea[(index + 1) % inArea.length] : undefined;
+  return {
+    position: index + 1,
+    areaCount: inArea.length,
+    next: next ? { id: next.id, ...headings(next), tier: next.confidenceTier } : null,
+  };
 }
 
 export function generateStaticParams() {
@@ -98,6 +119,7 @@ export default async function PatternDetailPage({ params }: { params: Promise<{ 
       relatedDyadics={relatedDyadics}
       semanticNeighbors={semanticNeighbors}
       echoStrength={calculateEchoStrength(pattern)}
+      nextPattern={nextInArea(id, pattern.echoCategory)}
       categoryLabelEn={cat ? cat.labelEn : pattern.echoCategory}
       categoryLabelKo={cat ? cat.labelKo : pattern.echoCategory}
       globalArchived={archivedSnapshot(pattern.globalSource)}

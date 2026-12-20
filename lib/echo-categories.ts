@@ -119,3 +119,8 @@ export const ECHO_CATEGORIES = [
   { id: 'environment', labelEn: 'Environment', labelKo: '환경' },
   { id: 'other', labelEn: 'Other', labelKo: '기타' },
 ] as const;
+
+export function echoCategoryLabel(id: string, isEnglish: boolean): string {
+  const category = ECHO_CATEGORIES.find(c => c.id === id);
+  return category ? (isEnglish ? category.labelEn : category.labelKo) : id;
+}

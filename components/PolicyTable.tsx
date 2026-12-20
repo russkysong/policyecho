@@ -6,104 +6,51 @@ import { useSearchParams } from 'next/navigation';
 import { useLocale } from '@/lib/locale-context';
 import { type PatternListItem } from '@/lib/patterns-list';
 import { usePatternList } from '@/lib/use-pattern-list';
-import { ECHO_CATEGORIES, archivedSnapshot } from '@/lib/echo-categories';
-import { Search, ArrowUpRight, Calendar, Tag, Download, PenLine, Globe, Landmark, History } from 'lucide-react';
+import { ECHO_CATEGORIES, archivedSnapshot, echoCategoryLabel } from '@/lib/echo-categories';
 import TierBadge from '@/components/TierBadge';
 import { EmptyState } from '@/components/EmptyState';
 import { triggerDownload } from '@/lib/download';
 import { PatternKeywordIndex } from '@/lib/pattern-keyword-search';
 import { highlightQuery } from '@/lib/highlight-query';
-import { EvidenceCardSkeleton } from '@/components/SkeletonCard';
+import { ListSkeleton } from '@/components/SkeletonCard';
+import type { LawEntry } from '@/lib/law-index';
 
 type PolicyTableProps = {
   /** Optional initial query (e.g. deep-link). Prefer URL `?q=` when present. */
   seedQuery?: string;
+  /** Category chosen elsewhere on the page; wins over `?category=`. */
+  seedCategory?: string;
+  /** Korean laws with the patterns whose sources link to them. */
+  laws?: LawEntry[];
 };
 
 const kellyFilters = [
-  { id: 'all', labelEn: 'All', labelKo: '전체' },
+  { id: 'all', labelEn: 'All networks', labelKo: '전체 네트워크' },
   { id: 'Advocacy networks', labelEn: 'Advocacy', labelKo: '옹호' },
   { id: 'Research networks', labelEn: 'Research', labelKo: '연구' },
   { id: 'Litigation networks', labelEn: 'Litigation', labelKo: '소송' },
-  { id: 'Civil-society networks', labelEn: 'Civil Society', labelKo: '시민사회' },
-  { id: 'Faith-based networks', labelEn: 'Faith', labelKo: '신앙' },
-  { id: 'Social enterprise', labelEn: 'Enterprise', labelKo: '사회기업' },
+  { id: 'Civil-society networks', labelEn: 'Civil society', labelKo: '시민사회' },
+  { id: 'Faith-based networks', labelEn: 'Faith-based', labelKo: '신앙' },
+  { id: 'Social enterprise', labelEn: 'Social enterprise', labelKo: '사회기업' },
   { id: 'State networks', labelEn: 'State', labelKo: '국가' },
-  { id: 'Intergovernmental networks', labelEn: 'Intergov', labelKo: '정부간' },
+  { id: 'Intergovernmental networks', labelEn: 'Intergovernmental', labelKo: '정부간' },
   { id: 'Hybrid networks', labelEn: 'Hybrid', labelKo: '하이브리드' },
-  { id: 'Funding & infrastructure', labelEn: 'Funding', labelKo: '자금' },
+  { id: 'Funding & infrastructure', labelEn: 'Funding and infrastructure', labelKo: '자금' },
 ];
 
-/** Above-the-fold category pills; remainder behind “More filters”. */
-const PRIMARY_CATEGORY_IDS = ['finance', 'ai', 'esg', 'climate'] as const; // Design critique P1: keep fold short
-const PRIMARY_NETWORK_IDS = ['all', 'Advocacy networks', 'Research networks', 'State networks', 'Intergovernmental networks', 'Funding & infrastructure'] as const;
-
-type FilterMode = 'category' | 'network';
-
-function catLabel(id: string, isEnglish: boolean): string {
-  const c = ECHO_CATEGORIES.find(c => c.id === id);
-  return c ? (isEnglish ? c.labelEn : c.labelKo) : id;
-}
-
-function CatBadge({ id }: { id: string }) {
-  const colorMap: Record<string, string> = {
-    finance: 'text-cat-finance border-cat-finance/25 bg-cat-finance/8',
-    ai: 'text-cat-ai border-cat-ai/25 bg-cat-ai/8',
-    esg: 'text-cat-esg border-cat-esg/25 bg-cat-esg/8',
-    climate: 'text-cat-climate border-cat-climate/25 bg-cat-climate/8',
-    'digital-id': 'text-cat-digital-id border-cat-digital-id/25 bg-cat-digital-id/8',
-    immigration: 'text-cat-immigration border-cat-immigration/25 bg-cat-immigration/8',
-    tax: 'text-cat-tax border-cat-tax/25 bg-cat-tax/8',
-    trade: 'text-cat-trade border-cat-trade/25 bg-cat-trade/8',
-    health: 'text-cat-health border-cat-health/25 bg-cat-health/8',
-    labor: 'text-cat-labor border-cat-labor/25 bg-cat-labor/8',
-    rights: 'text-cat-rights border-cat-rights/25 bg-cat-rights/8',
-    security: 'text-cat-security border-cat-security/25 bg-cat-security/8',
-    education: 'text-cat-education border-cat-education/25 bg-cat-education/8',
-    environment: 'text-cat-environment border-cat-environment/25 bg-cat-environment/8',
-    other: 'text-cat-other border-cat-other/25 bg-cat-other/8',
-  };
-  return (
-    <span className={`cat-badge ${colorMap[id] ?? colorMap.other}`}>
-      {catLabel(id, true)}
-    </span>
-  );
-}
-
-function catColorVar(id: string): string {
-  const map: Record<string, string> = {
-    finance: 'var(--color-cat-finance)',
-    ai: 'var(--color-cat-ai)',
-    esg: 'var(--color-cat-esg)',
-    climate: 'var(--color-cat-climate)',
-    'digital-id': 'var(--color-cat-digitalid)',
-    immigration: 'var(--color-cat-immigration)',
-    tax: 'var(--color-cat-tax)',
-    trade: 'var(--color-cat-trade)',
-    health: 'var(--color-cat-health)',
-    labor: 'var(--color-cat-labor)',
-    rights: 'var(--color-cat-rights)',
-    security: 'var(--color-cat-security)',
-    education: 'var(--color-cat-education)',
-    environment: 'var(--color-cat-environment)',
-    other: 'var(--color-cat-other)',
-  };
-  return map[id] ?? map.other;
-}
-
-export function PolicyTable({ seedQuery }: PolicyTableProps) {
+export function PolicyTable({ seedQuery, seedCategory, laws = [] }: PolicyTableProps) {
   const { isEnglish } = useLocale();
   const searchParams = useSearchParams();
-  const initialCategory = searchParams.get('category') ?? 'all';
-  // Query lives in the TopBar; Tracker reads `?q=` (and optional seedQuery deep-link).
+  const initialCategory = seedCategory ?? searchParams.get('category') ?? 'all';
+  // Query lives in the site header; this list reads `?q=` (and optional seedQuery deep-link).
   const urlQuery = searchParams.get('q') ?? seedQuery ?? '';
 
   const [filter, setFilter] = useState('all');
   const [categoryFilter, setCategoryFilter] = useState(initialCategory);
   const [query, setQuery] = useState(urlQuery);
-  const [filterMode, setFilterMode] = useState<FilterMode>('category');
+  const [lawFilter, setLawFilter] = useState(searchParams.get('law') ?? 'all');
+  const law = laws.find((l) => l.key === lawFilter);
   const [sortBy, setSortBy] = useState<'topic' | 'confidence' | 'category'>('topic');
-  const [showMoreFilters, setShowMoreFilters] = useState(false);
 
   const { patterns, loading } = usePatternList();
   const keywordIndex = useMemo(() => new PatternKeywordIndex(patterns), [patterns]);
@@ -117,6 +64,10 @@ export function PolicyTable({ seedQuery }: PolicyTableProps) {
     let result = patterns;
     if (filter !== 'all') result = result.filter(p => p.agendaTags.includes(filter));
     if (categoryFilter !== 'all') result = result.filter(p => p.echoCategory === categoryFilter);
+    if (law) {
+      const ids = new Set(law.ids);
+      result = result.filter(p => ids.has(p.id));
+    }
 
     const scores = normalizedQuery ? keywordIndex.scoreAll(normalizedQuery) : null;
     if (scores) {
@@ -137,211 +88,118 @@ export function PolicyTable({ seedQuery }: PolicyTableProps) {
       return a.topic.localeCompare(b.topic);
     });
     return result;
-  }, [patterns, filter, categoryFilter, normalizedQuery, sortBy, keywordIndex]);
+  }, [patterns, filter, categoryFilter, law, normalizedQuery, sortBy, keywordIndex]);
 
-  const updateURL = (newQuery: string, newCategory: string) => {
+  const updateURL = (newQuery: string, newCategory: string, newLaw = lawFilter) => {
     const params = new URLSearchParams();
     if (newQuery) params.set('q', newQuery);
     if (newCategory !== 'all') params.set('category', newCategory);
+    if (newLaw !== 'all') params.set('law', newLaw);
     const url = params.toString() ? `?${params.toString()}` : '';
     window.history.replaceState({}, '', `/tracker${url}`);
   };
 
-  const pillClass = (active: boolean) =>
-    `px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all duration-150 ease-out-strong active:scale-[0.97] ${
-      active
-        ? 'bg-signal-primary/10 text-signal-primary border border-signal-primary/20'
-        : 'bg-ink-900/60 text-ink-500 border border-ink-800 hover:text-ink-300 hover:border-ink-700'
-    }`;
+  const selectClass = 'field !w-auto max-w-full !py-2 text-sm';
 
   return (
-    <div className="space-y-2.5">
-      {/* Sort + mode + CSV — single chrome row (design critique: first card above fold) */}
-      <div className="flex flex-col sm:flex-row gap-2 sm:items-center sm:justify-between">
-        <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
-          <div className="inline-flex items-center p-0.5 rounded-lg border border-ink-800/60 bg-ink-950/40 w-fit mr-1">
-            <button
-              type="button"
-              onClick={() => setFilterMode('category')}
-              className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all duration-150 ${
-                filterMode === 'category'
-                  ? 'bg-signal-primary/10 text-signal-primary'
-                  : 'text-ink-500 hover:text-ink-300'
-              }`}
-            >
-              {isEnglish ? 'Cat.' : '분류'}
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilterMode('network')}
-              className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all duration-150 ${
-                filterMode === 'network'
-                  ? 'bg-signal-primary/10 text-signal-primary'
-                  : 'text-ink-500 hover:text-ink-300'
-              }`}
-            >
-              {isEnglish ? 'Network' : '네트워크'}
-            </button>
-          </div>
-          {(['topic', 'confidence', 'category'] as const).map(s => (
-            <button
-              key={s}
-              type="button"
-              onClick={() => setSortBy(s)}
-              className={pillClass(sortBy === s)}
-            >
-              {s === 'topic'
-                ? (isEnglish ? 'Topic' : '주제')
-                : s === 'confidence'
-                  ? (isEnglish ? 'Conf.' : '신뢰도')
-                  : (isEnglish ? 'Cat.' : '분류')}
-            </button>
-          ))}
-          <button
-            type="button"
-            onClick={async () => {
-              const { exportPatternsCsv } = await import('@/lib/export-utils');
-              const csv = exportPatternsCsv(isEnglish);
-              triggerDownload('policyecho-patterns.csv', csv, 'text/csv;charset=utf-8;');
-            }}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-ink-900/60 text-ink-500 border border-ink-800 hover:text-ink-300 hover:border-ink-700 transition-all"
-            title={isEnglish ? 'Export CSV' : 'CSV보내기'}
+    <div className="mt-6">
+      <div className="flex flex-wrap items-end gap-x-5 gap-y-3">
+        <label className="text-sm text-ink-500">
+          <span className="mb-1 block">{isEnglish ? 'Policy area' : '정책 분야'}</span>
+          <select
+            value={categoryFilter}
+            onChange={e => { setCategoryFilter(e.target.value); updateURL(query, e.target.value); }}
+            className={selectClass}
           >
-            <Download className="w-3.5 h-3.5" />
-            CSV
-          </button>
-        </div>
-        <p className="text-ink-400 text-[11px] font-mono tabular-nums">
-          {isEnglish
-            ? `${filtered.length} of ${patterns.length} shown`
-            : `${patterns.length}개 중 ${filtered.length}개`}
-        </p>
-      </div>
-
-      {/* Filter pills — All + top categories above the fold; rest behind More filters */}
-      {filterMode === 'category' && (() => {
-        const primary = ECHO_CATEGORIES.filter(c => (PRIMARY_CATEGORY_IDS as readonly string[]).includes(c.id));
-        const rest = ECHO_CATEGORIES.filter(c => !(PRIMARY_CATEGORY_IDS as readonly string[]).includes(c.id));
-        const selectedInRest = rest.some(c => c.id === categoryFilter);
-        const expand = showMoreFilters || selectedInRest;
-        return (
-          <div className="space-y-2">
-            <div className="flex gap-1.5 flex-wrap">
-              <button
-                type="button"
-                onClick={() => { setCategoryFilter('all'); updateURL(query, 'all'); }}
-                className={pillClass(categoryFilter === 'all')}
-              >
-                {isEnglish ? 'All' : '전체'}
-              </button>
-              {primary.map(cat => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => { setCategoryFilter(cat.id); updateURL(query, cat.id); }}
-                  className={pillClass(categoryFilter === cat.id)}
-                >
-                  {isEnglish ? cat.labelEn : cat.labelKo}
-                </button>
-              ))}
-              <button
-                type="button"
-                onClick={() => setShowMoreFilters(v => !v)}
-                className={pillClass(expand && showMoreFilters)}
-                aria-expanded={expand}
-              >
-                {expand && showMoreFilters
-                  ? (isEnglish ? 'Fewer filters' : '필터 접기')
-                  : (isEnglish ? 'More filters' : '필터 더보기')}
-              </button>
-            </div>
-            {expand && (
-              <div className="flex gap-1.5 flex-wrap">
-                {rest.map(cat => (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => { setCategoryFilter(cat.id); updateURL(query, cat.id); }}
-                    className={pillClass(categoryFilter === cat.id)}
-                  >
-                    {isEnglish ? cat.labelEn : cat.labelKo}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        );
-      })()}
-      {filterMode === 'network' && (() => {
-        const primary = kellyFilters.filter(f => (PRIMARY_NETWORK_IDS as readonly string[]).includes(f.id));
-        const rest = kellyFilters.filter(f => !(PRIMARY_NETWORK_IDS as readonly string[]).includes(f.id));
-        const selectedInRest = rest.some(f => f.id === filter);
-        const expand = showMoreFilters || selectedInRest;
-        return (
-          <div className="space-y-2">
-            <div className="flex gap-1.5 flex-wrap">
-              {primary.map(f => (
-                <button
-                  key={f.id}
-                  type="button"
-                  onClick={() => setFilter(f.id)}
-                  className={pillClass(filter === f.id)}
-                >
-                  {isEnglish ? f.labelEn : f.labelKo}
-                </button>
-              ))}
-              <button
-                type="button"
-                onClick={() => setShowMoreFilters(v => !v)}
-                className={pillClass(expand && showMoreFilters)}
-                aria-expanded={expand}
-              >
-                {expand && showMoreFilters
-                  ? (isEnglish ? 'Fewer filters' : '필터 접기')
-                  : (isEnglish ? 'More filters' : '필터 더보기')}
-              </button>
-            </div>
-            {expand && (
-              <div className="flex gap-1.5 flex-wrap">
-                {rest.map(f => (
-                  <button
-                    key={f.id}
-                    type="button"
-                    onClick={() => setFilter(f.id)}
-                    className={pillClass(filter === f.id)}
-                  >
-                    {isEnglish ? f.labelEn : f.labelKo}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        );
-      })()}
-
-      {/* Pattern cards */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 stagger-enter" aria-busy={loading || undefined} aria-label={loading ? (isEnglish ? 'Loading' : '로딩 중') : undefined}>
-        {loading ? (
-          Array.from({ length: 6 }).map((_, i) => (
-            <EvidenceCardSkeleton key={i} animate={i < 8} />
-          ))
-        ) : (
-          <>
-            {filtered.length === 0 && (
-              <div className="lg:col-span-2">
-                <EmptyState
-                  icon={Search}
-                  title={isEnglish ? 'No echoes found' : '패턴을 찾을 수 없습니다'}
-                  description={isEnglish ? 'Try adjusting your search or filters.' : '검색어나 필터를 조정해보세요.'}
-                />
-              </div>
-            )}
-            {filtered.map(item => (
-              <PatternCard key={item.id} pattern={item} isEnglish={isEnglish} query={normalizedQuery} />
+            <option value="all">{isEnglish ? 'All policy areas' : '전체 분야'}</option>
+            {ECHO_CATEGORIES.map(cat => (
+              <option key={cat.id} value={cat.id}>{isEnglish ? cat.labelEn : cat.labelKo}</option>
             ))}
-          </>
+          </select>
+        </label>
+        {laws.length > 0 && (
+          <label className="max-w-full text-sm text-ink-500">
+            <span className="mb-1 block">{isEnglish ? 'Korean law' : '한국 법령'}</span>
+            <select
+              value={law ? law.key : 'all'}
+              onChange={e => { setLawFilter(e.target.value); updateURL(query, categoryFilter, e.target.value); }}
+              className={`${selectClass} !w-[18rem] !max-w-full`}
+            >
+              <option value="all">{isEnglish ? `Any law (${laws.length} linked)` : `전체 법령 (${laws.length})`}</option>
+              <optgroup label={isEnglish ? 'Cited by two or more patterns' : '두 패턴 이상'}>
+                {laws.filter(l => l.ids.length > 1).map(l => <option key={l.key} value={l.key} lang="ko">{l.name} ({l.ids.length})</option>)}
+              </optgroup>
+              <optgroup label={isEnglish ? 'Cited by one pattern' : '한 패턴'}>
+                {laws.filter(l => l.ids.length === 1).map(l => <option key={l.key} value={l.key} lang="ko">{l.name}</option>)}
+              </optgroup>
+            </select>
+          </label>
         )}
+        <label className="text-sm text-ink-500">
+          <span className="mb-1 block">{isEnglish ? 'Governance network' : '거버넌스 네트워크'}</span>
+          <select value={filter} onChange={e => setFilter(e.target.value)} className={selectClass}>
+            {kellyFilters.map(f => (
+              <option key={f.id} value={f.id}>{isEnglish ? f.labelEn : f.labelKo}</option>
+            ))}
+          </select>
+        </label>
+        <label className="text-sm text-ink-500">
+          <span className="mb-1 block">{isEnglish ? 'Sort by' : '정렬'}</span>
+          <select value={sortBy} onChange={e => setSortBy(e.target.value as typeof sortBy)} className={selectClass}>
+            <option value="topic">{isEnglish ? 'Topic' : '주제'}</option>
+            <option value="confidence">{isEnglish ? 'Confidence' : '신뢰도'}</option>
+            <option value="category">{isEnglish ? 'Policy area' : '정책 분야'}</option>
+          </select>
+        </label>
+        <button
+          type="button"
+          onClick={async () => {
+            const { exportPatternsCsv } = await import('@/lib/export-utils');
+            const csv = exportPatternsCsv(isEnglish);
+            triggerDownload('policyecho-patterns.csv', csv, 'text/csv;charset=utf-8;');
+          }}
+          className="btn btn-secondary"
+        >
+          {isEnglish ? 'Download CSV' : 'CSV 내려받기'}
+        </button>
       </div>
+
+      {law && (
+        <p className="mt-5 max-w-3xl text-ink-300">
+          <span lang="ko" className="text-ink-100">{law.name}</span>
+          {isEnglish ? `: the patterns whose Korean sources link to this law. ` : ': 이 법령에 연결된 패턴입니다. '}
+          <a href={law.url} target="_blank" rel="noopener noreferrer" className="text-link">{isEnglish ? 'Official text on law.go.kr' : 'law.go.kr 원문'}</a>
+          {law.key === '인공지능기본법' && (
+            <>
+              {' · '}
+              <Link href="/dossier/ai-basic-act" className="text-link">{isEnglish ? 'AI Basic Act dossier' : 'AI 기본법 자료'}</Link>
+            </>
+          )}
+        </p>
+      )}
+
+      <p className="mt-5 mb-2 text-sm text-ink-500 font-mono-num" aria-live="polite">
+        {loading
+          ? (isEnglish ? 'Loading patterns…' : '패턴을 불러오는 중…')
+          : isEnglish
+            ? `${filtered.length} of ${patterns.length} patterns${normalizedQuery ? ` for “${normalizedQuery}”` : ''}`
+            : `${patterns.length}개 중 ${filtered.length}개`}
+      </p>
+
+      {loading ? (
+        <ListSkeleton />
+      ) : filtered.length === 0 ? (
+        <EmptyState
+          title={isEnglish ? 'No patterns found' : '패턴을 찾을 수 없습니다'}
+          description={isEnglish ? 'Change the search or the filters.' : '검색어나 필터를 조정해보세요.'}
+        />
+      ) : (
+        <ul className="ruled">
+          {filtered.map(item => (
+            <PatternRecord key={item.id} pattern={item} isEnglish={isEnglish} query={normalizedQuery} />
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
@@ -351,27 +209,30 @@ function hostLabel(url: string): string {
 }
 
 /** A live primary-source link with an archived (Wayback) fallback beside it. */
-function SourceChip({ label, url, archived, isEnglish }: { label: string; url: string; archived?: string; isEnglish: boolean }) {
+function SourceLink({ label, url, archived, isEnglish }: { label: string; url: string; archived?: string; isEnglish: boolean }) {
   const arch = archived ?? archivedSnapshot(url);
   return (
-    <span className="inline-flex items-center gap-1 min-w-0">
-      <a href={url} target="_blank" rel="noopener noreferrer" title={label}
-        className="flex items-center gap-1 text-[11px] text-ink-500 hover:text-signal-primary transition-colors truncate max-w-[150px]">
-        <ArrowUpRight className="w-3 h-3 shrink-0" />
-        <span className="truncate">{label}</span>
-      </a>
+    <span className="min-w-0">
+      <a href={url} target="_blank" rel="noopener noreferrer" className="text-link">{label}</a>
       {arch && (
-        <a href={arch} target="_blank" rel="noopener noreferrer"
-          title={isEnglish ? 'Archived snapshot' : '아카이브 스냅샷'} aria-label="archived snapshot"
-          className="shrink-0 text-ink-700 hover:text-signal-primary transition-colors">
-          <History className="w-3 h-3" />
-        </a>
+        <>
+          {' '}
+          <a
+            href={arch}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={isEnglish ? `Archived snapshot of ${label}` : `${label} 아카이브 스냅샷`}
+            className="text-ink-500 hover:underline underline-offset-4"
+          >
+            ({isEnglish ? 'archived' : '아카이브'})
+          </a>
+        </>
       )}
     </span>
   );
 }
 
-function PatternCard({
+function PatternRecord({
   pattern: item,
   isEnglish,
   query,
@@ -380,134 +241,68 @@ function PatternCard({
   isEnglish: boolean;
   query: string;
 }) {
-  const color = catColorVar(item.echoCategory);
-  const concepts = item.matchedConcepts.slice(0, 2);
+  const concepts = item.matchedConcepts.slice(0, 2).map(mc => `${mc.global} → ${mc.korean}`).join('; ');
   const extraConcepts = Math.max(0, item.matchedConcepts.length - 2);
-  const title = item.echoTitle || item.topic;
-  const globalSnippet = isEnglish ? item.globalText : item.koreanText;
-  const koreaSnippet = isEnglish ? item.koreanText : item.globalText;
+  const purpose = isEnglish ? item.purpose : item.purposeKo ?? item.purpose;
+  const sources = item.echoSources.length > 0
+    ? item.echoSources.slice(0, 2)
+    : [
+        { label: hostLabel(item.globalSource), url: item.globalSource },
+        { label: item.koreanSourceLabelKo || hostLabel(item.koreanSource), url: item.koreanSource },
+      ];
+  const arcNote = item.agendaArcProvenance === 'structured'
+    ? (isEnglish ? ', structured' : ', 구조화')
+    : item.agendaArcProvenance === 'curated' ? '' : (isEnglish ? ', derived' : ', 추론');
 
   return (
-    <div className="evidence-card p-0 group overflow-hidden active:scale-[0.99]" style={{ borderLeftWidth: 3, borderLeftColor: color }}>
-      <div className="p-5">
-        {/* 1. Title primary */}
-        <div className="flex items-start justify-between gap-3 mb-2">
-          <Link
-            href={`/pattern/${item.id}`}
-            className="text-base font-semibold text-ink-100 hover:text-signal-primary transition-colors line-clamp-2 leading-snug"
-          >
-            {highlightQuery(title, query)}
-          </Link>
-          <Link href={`/pattern/${item.id}`} className="shrink-0 mt-1" aria-label={isEnglish ? 'Open pattern' : '패턴 열기'}>
-            <ArrowUpRight className="w-4 h-4 text-ink-700 group-hover:text-signal-primary transition-colors" />
-          </Link>
-        </div>
-
-        {/* 2. Tier + category only */}
-        <div className="flex items-center gap-2 mb-3 flex-wrap">
-          <CatBadge id={item.echoCategory} />
-          {item.confidence > 0 ? (
-            <TierBadge tier={item.confidenceTier} />
-          ) : (
-            <span className="badge badge-warning inline-flex items-center gap-1">
-              <PenLine className="w-3 h-3" /> Draft
-            </span>
-          )}
-          {item.agendaArcStages != null && item.agendaArcStages > 0 && (
-            <span
-              className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded border border-ink-800 text-ink-500"
-              title={isEnglish ? 'Agenda arc stages' : '의제 경로 단계'}
-            >
-              {item.agendaArcStages} {isEnglish ? 'stages' : '단계'}
-              {item.agendaArcProvenance === 'curated'
-                ? ''
-                : item.agendaArcProvenance === 'structured'
-                  ? isEnglish
-                    ? ' · structured'
-                    : ' · 구조화'
-                  : isEnglish
-                    ? ' · derived'
-                    : ' · 추론'}
-            </span>
-          )}
-        </div>
-
-        {/* Purpose line when available */}
-        {(isEnglish ? item.purpose : item.purposeKo ?? item.purpose) && (
-          <p className="text-[12px] text-ink-500 leading-snug mb-3 line-clamp-2">
-            <span className="text-[10px] font-mono text-ink-600 uppercase mr-1.5">
-              {isEnglish ? 'Purpose' : '목적'}
-            </span>
-            {highlightQuery(
-              (isEnglish ? item.purpose : item.purposeKo ?? item.purpose) ?? '',
-              query,
-            )}
-          </p>
+    <li className="py-6 [content-visibility:auto] [contain-intrinsic-size:auto_18rem]">
+      <h2 className="font-display text-lg font-semibold leading-snug text-ink-100">
+        <Link href={`/pattern/${item.id}`} className="hover:underline decoration-1 underline-offset-4">
+          {highlightQuery(item.echoTitle || item.topic, query)}
+        </Link>
+      </h2>
+      <p className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-sm text-ink-500">
+        {item.confidence > 0
+          ? <TierBadge tier={item.confidenceTier} showLabel />
+          : <span className="font-semibold text-signal-warning">{isEnglish ? 'Draft' : '초안'}</span>}
+        <span>{echoCategoryLabel(item.echoCategory, isEnglish)}</span>
+        <span className="min-w-0 font-mono-num">{item.yearRange || item.date}</span>
+        {item.influenceMechanism.length > 0 && <span>{item.influenceMechanism.slice(0, 2).join(', ')}</span>}
+        {item.agendaArcStages != null && item.agendaArcStages > 0 && (
+          <span>{item.agendaArcStages} {isEnglish ? 'agenda stages' : '의제 단계'}{arcNote}</span>
         )}
+      </p>
 
-        {/* 3. Matched concepts — max 2 */}
-        {concepts.length > 0 && (
-          <div className="mb-3 flex flex-wrap gap-1.5">
-            {concepts.map((mc, i) => (
-              <span key={i} className="text-[11px] px-2 py-0.5 bg-ink-800/60 text-ink-400 rounded border border-ink-800/60">
-                {highlightQuery(`${mc.global} → ${mc.korean}`, query)}
-              </span>
-            ))}
-            {extraConcepts > 0 && (
-              <span className="text-[11px] px-2 py-0.5 bg-ink-800/60 text-ink-600 rounded border border-ink-800/60">
-                +{extraConcepts}
-              </span>
-            )}
-          </div>
-        )}
+      {purpose && (
+        <p className="mt-2 max-w-3xl text-sm text-ink-400 line-clamp-2">{highlightQuery(purpose, query)}</p>
+      )}
 
-        {/* 4. Proof block */}
-        <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] gap-2 items-stretch mb-3 text-[13px] text-ink-400 leading-relaxed">
-          <div className="rounded-lg bg-ink-950/40 border border-ink-800/40 p-3 line-clamp-4">
-            <div className="flex items-center gap-1 text-[10px] font-mono text-signal-primary mb-1.5">
-              <Globe className="w-3 h-3" />
-              {isEnglish ? 'Global' : '글로벌'}
-            </div>
-            {highlightQuery(globalSnippet, query)}
-          </div>
-          <div className="hidden sm:flex flex-col items-center justify-center text-ink-600 px-0.5">
-            <ArrowUpRight className="w-3.5 h-3.5 -rotate-45" />
-          </div>
-          <div className="rounded-lg bg-ink-950/40 border border-ink-800/40 p-3 line-clamp-4">
-            <div className="flex items-center gap-1 text-[10px] font-mono text-signal-secondary mb-1.5">
-              <Landmark className="w-3 h-3" />
-              {isEnglish ? 'Korea' : '한국'}
-            </div>
-            {highlightQuery(koreaSnippet, query)}
-          </div>
+      <div className="mt-3 grid grid-cols-1 gap-x-10 gap-y-3 text-sm leading-relaxed text-ink-300 md:grid-cols-2">
+        <div className="min-w-0">
+          <h3 className="font-semibold text-ink-100">{isEnglish ? 'Global side, our summary' : '글로벌, 자체 요약'}</h3>
+          <p className="line-clamp-4">{highlightQuery(item.globalText, query)}</p>
         </div>
-
-        {/* 5. Quiet footer: meta + sources */}
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-3 border-t border-ink-800/40 text-[11px] text-ink-600">
-          <span className="inline-flex items-center gap-1">
-            <Calendar className="w-3 h-3" />
-            {item.yearRange || item.date}
-          </span>
-          {item.influenceMechanism.length > 0 && (
-            <span className="inline-flex items-center gap-1 min-w-0 truncate">
-              <Tag className="w-3 h-3 shrink-0" />
-              <span className="truncate">{item.influenceMechanism.slice(0, 2).join(', ')}</span>
-            </span>
-          )}
-          <span className="flex items-center gap-2.5 min-w-0 sm:ml-auto">
-            {item.echoSources.length > 0 ? (
-              item.echoSources.slice(0, 2).map((src, i) => (
-                <SourceChip key={i} label={src.label} url={src.url} archived={src.archived} isEnglish={isEnglish} />
-              ))
-            ) : (
-              <>
-                <SourceChip label={hostLabel(item.globalSource)} url={item.globalSource} isEnglish={isEnglish} />
-                <SourceChip label={item.koreanSourceLabelKo || hostLabel(item.koreanSource)} url={item.koreanSource} isEnglish={isEnglish} />
-              </>
-            )}
-          </span>
+        <div className="min-w-0">
+          <h3 className="font-semibold text-ink-100">{isEnglish ? 'Korean side, our summary' : '한국, 자체 요약'}</h3>
+          <p lang="ko" className="line-clamp-4">{highlightQuery(item.koreanText, query)}</p>
         </div>
       </div>
-    </div>
+
+      <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm text-ink-500">
+        {concepts && (
+          <p className="min-w-0">
+            {isEnglish ? 'Matched terms: ' : '매칭 용어: '}
+            <span className="text-ink-300">{highlightQuery(concepts, query)}</span>
+            {extraConcepts > 0 && (isEnglish ? ` and ${extraConcepts} more` : ` 외 ${extraConcepts}개`)}
+          </p>
+        )}
+        <p className="flex min-w-0 flex-wrap gap-x-4">
+          <span>{isEnglish ? 'Sources' : '출처'}</span>
+          {sources.map((src, i) => (
+            <SourceLink key={i} label={src.label} url={src.url} archived={'archived' in src ? src.archived : undefined} isEnglish={isEnglish} />
+          ))}
+        </p>
+      </div>
+    </li>
   );
 }

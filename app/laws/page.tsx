@@ -1,11 +1,5 @@
-import type { Metadata } from 'next';
-import { KoreanLawExplorer } from '@/components/KoreanLawExplorer';
+import { RouteRedirect } from '@/components/RouteRedirect';
 
-export const metadata: Metadata = {
-  title: 'Korean Law Explorer | PolicyEcho',
-  description: 'Enacted Korean laws that echo global governance norms — no API required',
-};
-
-export default function LawExplorerPage() {
-  return <KoreanLawExplorer />;
+export default function LawsRedirect() {
+  return <RouteRedirect to="/tracker" />;
 }
