@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { History, MessageCircleQuestion } from 'lucide-react';
 import { useLocale } from '@/lib/locale-context';
 import type { EnrichedPattern } from '@/lib/pattern-enrichment';
 import { archiveMatchQuality } from '@/lib/echo-categories';
@@ -29,7 +28,7 @@ type Props = {
 };
 
 function AnswerBlock({ children }: { children: React.ReactNode }) {
-  return <div className="space-y-3 text-sm text-ink-300 leading-relaxed border-l border-ink-800 pl-5">{children}</div>;
+  return <div className="space-y-3 text-ink-300 leading-relaxed max-w-[42rem] break-words">{children}</div>;
 }
 
 export default function EvidenceQA({ pattern, verificationNotes, globalArchived, koreanArchived }: Props) {
@@ -62,8 +61,7 @@ export default function EvidenceQA({ pattern, verificationNotes, globalArchived,
             ? 'Wayback snapshot of a related topic page (not this exact URL)'
             : '이 URL이 아닌 관련 주제 페이지의 웨이백 스냅샷')
           : (isEnglish ? 'Archived snapshot of this URL (Wayback Machine)' : '이 URL의 아카이브 스냅샷 (웨이백 머신)')}
-        className="inline-flex items-center gap-1 text-[11px] text-ink-600 hover:text-signal-primary ml-2">
-        <History className="w-3 h-3" />
+        className="text-sm text-ink-500 hover:text-ink-100 hover:underline ml-2">
         {isAdjacent
           ? (isEnglish ? 'related page archive (not this URL)' : '관련 페이지 아카이브 (이 URL 아님)')
           : (isEnglish ? 'archived' : '아카이브')}
@@ -72,27 +70,22 @@ export default function EvidenceQA({ pattern, verificationNotes, globalArchived,
   };
 
   return (
-    <section className="surface-elevated p-4 sm:p-6 lg:p-7">
-      <div className="flex items-center gap-2 mb-1">
-        <MessageCircleQuestion className="w-4 h-4 text-signal-primary" />
-        <h2 className="text-base font-semibold text-ink-100">{isEnglish ? 'Interrogate the Evidence' : '증거 따져보기'}</h2>
-      </div>
+    <section className="doc-section">
+      <h2 className="section-title mb-1">{isEnglish ? 'Questions about this evidence' : '증거에 대한 질문'}</h2>
       <p className="text-sm text-ink-500 mb-5 leading-relaxed">
         {isEnglish
-          ? 'Answers are rendered directly from this record’s own curated fields — nothing is generated.'
+          ? 'Answers are taken directly from this record’s curated fields. Nothing is generated.'
           : '답변은 이 레코드의 큐레이션된 필드에서 직접 렌더링됩니다 — 생성된 내용이 없습니다.'}
       </p>
 
-      <div className="flex flex-wrap gap-2 mb-5">
+      <div className="flex flex-wrap gap-x-6 gap-y-1 mb-5 border-b border-ink-800">
         {questions.map(q => (
           <button
             key={q.key}
+            type="button"
+            aria-pressed={open === q.key}
             onClick={() => setOpen(open === q.key ? null : q.key)}
-            className={`text-xs px-3 py-1.5 rounded-full border transition-all font-mono ${
-              open === q.key
-                ? 'border-signal-primary/50 bg-signal-primary/10 text-ink-100'
-                : 'border-ink-800/60 text-ink-500 hover:border-ink-600 hover:text-ink-300'
-            }`}
+            className="tab -mb-px"
           >
             {isEnglish ? q.en : q.ko}
           </button>
@@ -102,15 +95,13 @@ export default function EvidenceQA({ pattern, verificationNotes, globalArchived,
       {open === 'why' && (
         <AnswerBlock>
           <p className="flex flex-wrap items-center gap-2">
-            <TierBadge tier={tier} />
-            <span className="text-ink-400">
-              {tierLabel}
-            </span>
+            <TierBadge tier={tier} className="!text-base" />
+            <span className="text-ink-400">{tierLabel}</span>
           </p>
           <ul className="space-y-1 text-ink-400">
-            <li><span className="text-ink-600 font-mono text-xs uppercase mr-2">{isEnglish ? 'Semantic' : '의미'}</span>{EVIDENCE_LABELS.semantic[sc.semantic][lang]}</li>
-            <li><span className="text-ink-600 font-mono text-xs uppercase mr-2">{isEnglish ? 'Temporal' : '시점'}</span>{EVIDENCE_LABELS.temporal[sc.temporal][lang]}</li>
-            <li><span className="text-ink-600 font-mono text-xs uppercase mr-2">{isEnglish ? 'Linkage' : '연결'}</span>{EVIDENCE_LABELS.linkage[sc.linkage][lang]}</li>
+            <li><span className="text-ink-500 mr-2">{isEnglish ? 'Semantic' : '의미'}</span>{EVIDENCE_LABELS.semantic[sc.semantic][lang]}</li>
+            <li><span className="text-ink-500 mr-2">{isEnglish ? 'Temporal' : '시점'}</span>{EVIDENCE_LABELS.temporal[sc.temporal][lang]}</li>
+            <li><span className="text-ink-500 mr-2">{isEnglish ? 'Linkage' : '연결'}</span>{EVIDENCE_LABELS.linkage[sc.linkage][lang]}</li>
           </ul>
           {pattern.echoData?.notes && (
             <p>{isEnglish ? pattern.echoData.notes : pattern.agendaArc?.reasoningEchoKo ?? pattern.echoData.notes}</p>
@@ -121,7 +112,7 @@ export default function EvidenceQA({ pattern, verificationNotes, globalArchived,
               {pattern.matchedConcepts.slice(0, 5).map((m, i) => (
                 <span key={i}>
                   {i > 0 && '; '}
-                  {m.global} <span className="text-ink-600 font-mono">↔</span> {m.korean}
+                  {m.global} <span className="text-ink-600">↔</span> {m.korean}
                 </span>
               ))}
             </p>
@@ -144,11 +135,11 @@ export default function EvidenceQA({ pattern, verificationNotes, globalArchived,
       {open === 'first' && (
         <AnswerBlock>
           <p>
-            <span className="text-ink-600 font-mono text-xs uppercase mr-2">{isEnglish ? 'Temporal evidence' : '시점 증거'}</span>
+            <span className="text-ink-500 mr-2">{isEnglish ? 'Temporal evidence' : '시점 증거'}</span>
             {EVIDENCE_LABELS.temporal[sc.temporal][lang]}
           </p>
           {pattern.echoTimeline?.global || pattern.echoTimeline?.korean ? (
-            <p className="font-mono text-ink-300">
+            <p className="text-ink-300">
               {pattern.echoTimeline.global
                 ? `${pattern.echoTimeline.global.dateLabel || pattern.echoTimeline.global.year} ${isEnglish ? 'global' : '글로벌'}`
                 : '—'}
@@ -168,13 +159,13 @@ export default function EvidenceQA({ pattern, verificationNotes, globalArchived,
             </p>
           ) : (
             <p>
-              <span className="text-ink-600 font-mono text-xs uppercase mr-2">{isEnglish ? 'Timeline' : '타임라인'}</span>
-              <span className="font-mono">{pattern.yearRange || pattern.date}</span>
+              <span className="text-ink-500 mr-2">{isEnglish ? 'Timeline' : '타임라인'}</span>
+              <span>{pattern.yearRange || pattern.date}</span>
             </p>
           )}
           {pattern.temporalPrecision?.firstKoreanMention && (
             <p>
-              <span className="text-ink-600 font-mono text-xs uppercase mr-2">{isEnglish ? 'First Korean mention' : '국내 최초 언급'}</span>
+              <span className="text-ink-500 mr-2">{isEnglish ? 'First Korean mention' : '국내 최초 언급'}</span>
               {pattern.temporalPrecision.firstKoreanMention}
             </p>
           )}
@@ -184,15 +175,11 @@ export default function EvidenceQA({ pattern, verificationNotes, globalArchived,
       {open === 'flow' && (
         <AnswerBlock>
           <p>
-            <span className="text-ink-600 font-mono text-xs uppercase mr-2">{isEnglish ? 'Linkage' : '연결'}</span>
+            <span className="text-ink-500 mr-2">{isEnglish ? 'Linkage' : '연결'}</span>
             {EVIDENCE_LABELS.linkage[sc.linkage][lang]}
           </p>
           {pattern.influenceMechanism.length > 0 && (
-            <p className="flex flex-wrap gap-2">
-              {pattern.influenceMechanism.map(m => (
-                <span key={m} className="text-xs px-3 py-1 bg-ink-800 text-ink-400 rounded border border-ink-800/40">{m}</span>
-              ))}
-            </p>
+            <p>{pattern.influenceMechanism.join(', ')}</p>
           )}
           {mech && (mech.citations?.length || mech.committeeOverlap?.length || mech.publicComments?.length || mech.intermediaries?.length) ? (
             <ul className="space-y-1 text-ink-400">
@@ -216,8 +203,8 @@ export default function EvidenceQA({ pattern, verificationNotes, globalArchived,
                 : '기록된 메커니즘 증거 없음 — 경로는 문서화된 행위자가 아닌 유사성과 시점에서 추론됩니다.'}
             </p>
           )}
-          <p className="text-ink-600 text-xs">
-            {isEnglish ? 'Full details in the Linkage Evidence section below.' : '자세한 내용은 아래 연결고리 증거 섹션에 있습니다.'}
+          <p className="text-ink-500 text-sm">
+            {isEnglish ? 'Full details are under “People, citations and consultations” below.' : '자세한 내용은 아래 “인물·인용·협의”에 있습니다.'}
           </p>
         </AnswerBlock>
       )}
@@ -225,29 +212,29 @@ export default function EvidenceQA({ pattern, verificationNotes, globalArchived,
       {open === 'sources' && (
         <AnswerBlock>
           <p>
-            <span className="text-ink-600 font-mono text-xs uppercase mr-2">{isEnglish ? 'Global' : '글로벌'}</span>
-            <a href={pattern.globalSource} target="_blank" rel="noopener noreferrer" className="text-ink-400 hover:text-signal-primary break-all">{pattern.globalSource}</a>
+            <span className="text-ink-500 mr-2">{isEnglish ? 'Global' : '글로벌'}</span>
+            <a href={pattern.globalSource} target="_blank" rel="noopener noreferrer" className="text-link break-all">{pattern.globalSource}</a>
             {archiveLink(globalArchived, pattern.globalSource)}
           </p>
           <p>
-            <span className="text-ink-600 font-mono text-xs uppercase mr-2">{isEnglish ? 'Korean' : '한국'}</span>
-            <a href={pattern.koreanSource} target="_blank" rel="noopener noreferrer" className="text-ink-400 hover:text-signal-primary break-all">{pattern.koreanSource}</a>
+            <span className="text-ink-500 mr-2">{isEnglish ? 'Korean' : '한국'}</span>
+            <a href={pattern.koreanSource} target="_blank" rel="noopener noreferrer" className="text-link break-all">{pattern.koreanSource}</a>
             {pattern.koreanSourceLabelKo && <span className="text-ink-600"> ({pattern.koreanSourceLabelKo})</span>}
             {archiveLink(koreanArchived, pattern.koreanSource)}
           </p>
           {pattern.quoteBank && ((pattern.quoteBank.global?.length ?? 0) + (pattern.quoteBank.korean?.length ?? 0) > 0) && (
             <div className="space-y-2 pt-1">
-              <p className="text-ink-600 font-mono text-xs uppercase">{isEnglish ? 'Source notes' : '인용 앵커'}</p>
+              <p className="text-ink-500 text-sm">{isEnglish ? 'Source notes' : '인용 앵커'}</p>
               {(pattern.quoteBank.global ?? []).slice(0, 2).map((q, i) => (
                 <p key={`qg-${i}`} className="text-ink-400">
-                  <span className="text-ink-600 font-mono text-[11px] mr-2">G</span>
+                  <span className="text-ink-500 mr-2">G</span>
                   {q.ref ? <span className="text-ink-500">{q.ref}: </span> : null}
                   <span className="italic">{q.text.length > 160 ? `${q.text.slice(0, 160)}…` : q.text}</span>
                 </p>
               ))}
               {(pattern.quoteBank.korean ?? []).slice(0, 2).map((q, i) => (
                 <p key={`qk-${i}`} className="text-ink-400">
-                  <span className="text-ink-600 font-mono text-[11px] mr-2">K</span>
+                  <span className="text-ink-500 mr-2">K</span>
                   {q.ref ? <span className="text-ink-500">{q.ref}: </span> : null}
                   <span className="italic">{q.text.length > 160 ? `${q.text.slice(0, 160)}…` : q.text}</span>
                 </p>
@@ -268,7 +255,7 @@ export default function EvidenceQA({ pattern, verificationNotes, globalArchived,
           )}
           {sc.alternativeExplanations.length > 0 && (
             <div>
-              <p className="text-ink-600 font-mono text-xs uppercase mb-1">{isEnglish ? 'Could also be' : '다른 가능성'}</p>
+              <p className="text-ink-500 mb-1">{isEnglish ? 'Could also be' : '다른 가능성'}</p>
               <ul className="space-y-1 text-ink-400 list-disc list-inside">
                 {sc.alternativeExplanations.map((alt, i) => <li key={i}>{alt}</li>)}
               </ul>
@@ -296,9 +283,9 @@ export default function EvidenceQA({ pattern, verificationNotes, globalArchived,
               : '등급은 세 가지 독립적 증거 축 — 의미 정렬, 시점 선행, 메커니즘 연결 — 을 삼각측량합니다. 이 패턴의 평가:'}
           </p>
           <ul className="space-y-1 text-ink-400">
-            <li><span className="text-ink-600 font-mono text-xs uppercase mr-2">{isEnglish ? 'Semantic' : '의미'}</span>{EVIDENCE_LABELS.semantic[sc.semantic][lang]}</li>
-            <li><span className="text-ink-600 font-mono text-xs uppercase mr-2">{isEnglish ? 'Temporal' : '시점'}</span>{EVIDENCE_LABELS.temporal[sc.temporal][lang]}</li>
-            <li><span className="text-ink-600 font-mono text-xs uppercase mr-2">{isEnglish ? 'Linkage' : '연결'}</span>{EVIDENCE_LABELS.linkage[sc.linkage][lang]}</li>
+            <li><span className="text-ink-500 mr-2">{isEnglish ? 'Semantic' : '의미'}</span>{EVIDENCE_LABELS.semantic[sc.semantic][lang]}</li>
+            <li><span className="text-ink-500 mr-2">{isEnglish ? 'Temporal' : '시점'}</span>{EVIDENCE_LABELS.temporal[sc.temporal][lang]}</li>
+            <li><span className="text-ink-500 mr-2">{isEnglish ? 'Linkage' : '연결'}</span>{EVIDENCE_LABELS.linkage[sc.linkage][lang]}</li>
           </ul>
           {pattern.confidence > 0 && !pattern.echoData?.evidence_scorecard && (
             <p className="text-ink-500">

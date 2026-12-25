@@ -26,17 +26,12 @@ export class ErrorBoundary extends Component<Props, State> {
     if (this.state.hasError) {
       return (
         this.props.fallback ?? (
-          <div className="min-h-[100dvh] bg-ink-950 text-ink-100 flex items-center justify-center p-6">
-            <div className="max-w-md text-center space-y-4">
-              <p className="text-signal-warning font-mono text-base">Something went wrong</p>
-              <p className="text-ink-600 text-sm">{this.state.error?.message}</p>
-              <button
-                onClick={() => window.location.reload()}
-                className="px-4 py-2 rounded-xl border border-signal-success/30 text-signal-success text-sm hover:bg-signal-success/10 transition-colors"
-              >
-                Reload page
-              </button>
-            </div>
+          <div className="page py-16">
+            <h1 className="page-title">This page failed to load</h1>
+            <p className="mt-4 max-w-xl text-readable text-ink-400">{this.state.error?.message}</p>
+            <button type="button" onClick={() => window.location.reload()} className="btn btn-primary mt-6">
+              Reload the page
+            </button>
           </div>
         )
       );

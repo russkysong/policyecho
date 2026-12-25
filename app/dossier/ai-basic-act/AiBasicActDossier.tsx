@@ -2,10 +2,10 @@
 
 import Link from 'next/link';
 import { useMemo } from 'react';
-import { ExternalLink, Scale, BookOpen, Quote } from 'lucide-react';
 import TrustPageLayout, { TrustRailBlock } from '@/components/TrustPageLayout';
 import TierBadge from '@/components/TierBadge';
 import EpistemicBanner from '@/components/EpistemicBanner';
+import { echoCategoryLabel } from '@/lib/echo-categories';
 import { useLocale } from '@/lib/locale-context';
 import { usePatternList } from '@/lib/use-pattern-list';
 import type { PatternListItem } from '@/lib/patterns-list';
@@ -78,170 +78,104 @@ export default function AiBasicActDossier() {
 
   return (
     <TrustPageLayout
-      breadcrumb={
-        <nav className="flex items-center gap-2 text-xs text-ink-600 mb-5">
-          <Link href="/" className="hover:text-signal-primary">{isEnglish ? 'Home' : '홈'}</Link>
-          <span>/</span>
-          <Link href="/gallery" className="hover:text-signal-primary">{isEnglish ? 'Gallery' : '갤러리'}</Link>
-          <span>/</span>
-          <span className="text-ink-500">{isEnglish ? 'AI Basic Act dossier' : '인공지능기본법 도сье'}</span>
-        </nav>
-      }
-      title={
-        <h1 className="text-2xl sm:text-3xl font-bold text-ink-100 tracking-tight leading-tight">
-          {isEnglish ? (
-            <>
-              AI Basic Act <span className="text-signal-primary">dossier</span>
-            </>
-          ) : (
-            <>
-              <span className="text-signal-primary">인공지능기본법</span> 도сье
-            </>
-          )}
-        </h1>
-      }
+      crumb={isEnglish ? 'AI Basic Act dossier' : '인공지능기본법 자료집'}
+      title={isEnglish ? 'AI Basic Act dossier' : '인공지능기본법 자료집'}
       intro={
-        <p className="mt-3 text-readable text-ink-400 max-w-3xl">
+        <p>
           {isEnglish
-            ? 'A flagship cluster around Korea’s AI Basic Act (「인공지능 발전과 신뢰 기반 조성 등에 관한 기본법」, lsId 014820). Patterns below are similarity-based echo dyads — open primary sources and judge evidence tiers yourself.'
-            : '한국 「인공지능 발전과 신뢰 기반 조성 등에 관한 기본법」(lsId 014820)을 중심으로 묶은 대표 클러스터입니다. 아래 패턴은 유사성 기반 에코 쌍이며, 1차 출처와 증거 등급을 직접 확인하세요.'}
+            ? 'Patterns connected to Korea’s AI Basic Act (「인공지능 발전과 신뢰 기반 조성 등에 관한 기본법」, lsId 014820). Each pairs a global text with a Korean one on the basis of similarity.'
+            : '한국 「인공지능 발전과 신뢰 기반 조성 등에 관한 기본법」(lsId 014820)과 연결된 패턴입니다. 각 패턴은 유사성을 바탕으로 글로벌 텍스트와 한국 텍스트를 짝지은 것입니다.'}
         </p>
       }
       rail={
         <>
-          <TrustRailBlock title={isEnglish ? 'Primary statute' : '1차 법령'}>
-            <a
-              href={AI_BASIC_ACT_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-start gap-2 text-sm text-signal-primary hover:underline"
-            >
-              <Scale className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>
-                law.go.kr · lsId {AI_BASIC_ACT_LSID}
-                <span className="block text-[11px] font-mono text-ink-500 mt-1">인공지능기본법</span>
-              </span>
-            </a>
+          <TrustRailBlock title={isEnglish ? 'Statute' : '법령'}>
+            <a href={AI_BASIC_ACT_URL} target="_blank" rel="noopener noreferrer" className="text-link">인공지능기본법</a>
+            <p className="mt-1 text-ink-500">law.go.kr, lsId {AI_BASIC_ACT_LSID}</p>
           </TrustRailBlock>
 
-          <TrustRailBlock title={isEnglish ? 'Evidence mix' : '증거 구성'}>
-            <div className="flex flex-wrap gap-1.5">
+          <TrustRailBlock title={isEnglish ? 'Patterns by tier' : '등급별 패턴'}>
+            <dl className="flex gap-x-5">
               {(['A', 'B', 'C', 'D'] as const).map((t) => (
-                <span key={t} className="inline-flex items-center gap-1 text-[11px] font-mono text-ink-400">
-                  <TierBadge tier={t} />
-                  {tierCounts[t] ?? 0}
-                </span>
+                <div key={t} className="flex gap-x-1.5">
+                  <dt><TierBadge tier={t} /></dt>
+                  <dd className="text-ink-300 font-mono-num">{tierCounts[t] ?? 0}</dd>
+                </div>
               ))}
-            </div>
-            <p className="mt-2 text-[11px] text-ink-500 leading-relaxed">
+            </dl>
+            <p className="mt-2 text-ink-500">
               {isEnglish
-                ? 'Tier A = strongest documented echo. Tier C = suggestive similarity only.'
-                : 'A등급 = 문서화된 연결이 강한 에코. C등급 = 암시적 유사성.'}
+                ? 'Tier A is the strongest documented link. Tier C is suggestive similarity only.'
+                : 'A등급은 문서화된 연결이 가장 강한 패턴, C등급은 암시적 유사성입니다.'}
             </p>
           </TrustRailBlock>
 
-          <TrustRailBlock title={isEnglish ? 'Trust pages' : '신뢰 페이지'}>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <Link href="/methodology" className="inline-flex items-center gap-1.5 text-ink-300 hover:text-signal-primary">
-                  <BookOpen className="w-3.5 h-3.5" />
-                  {isEnglish ? 'Method' : '방법론'}
-                </Link>
-              </li>
-              <li>
-                <Link href="/cite" className="inline-flex items-center gap-1.5 text-ink-300 hover:text-signal-primary">
-                  <Quote className="w-3.5 h-3.5" />
-                  {isEnglish ? 'Cite' : '인용'}
-                </Link>
-              </li>
-              <li>
-                <Link href="/tracker?category=ai" className="text-ink-300 hover:text-signal-primary">
-                  {isEnglish ? 'AI category in Tracker' : '트래커 AI 분류'}
-                </Link>
-              </li>
+          <TrustRailBlock title={isEnglish ? 'Related' : '관련 페이지'}>
+            <ul className="space-y-1.5">
+              <li><Link href="/methodology" className="text-link">{isEnglish ? 'Method' : '방법론'}</Link></li>
+              <li><Link href="/methodology#cite" className="text-link">{isEnglish ? 'How to cite' : '인용 방법'}</Link></li>
+              <li><Link href="/tracker?category=ai" className="text-link">{isEnglish ? 'All AI and digital patterns' : 'AI·디지털 패턴 전체'}</Link></li>
             </ul>
-          </TrustRailBlock>
-
-          <TrustRailBlock title={isEnglish ? 'Anti-conspiracy' : '음모론 배제'}>
-            <p className="text-[12px] text-ink-500 leading-relaxed">
-              {isEnglish
-                ? 'Shared wording does not prove coordination, capture, or a single hidden hand. Parallel drafting, policy learning, and coincidence remain live alternatives — see Method rejection rules.'
-                : '표현이 비슷하다고 해서 공모·포획·단일 배후를 증명하지 않습니다. 병행 입안·정책 학습·우연은 여전히 가능한 설명입니다.'}
-            </p>
           </TrustRailBlock>
         </>
       }
     >
-      <EpistemicBanner className="mb-6" />
-
-      <section className="space-y-3 mb-8">
-        <h2 className="text-sm font-semibold text-ink-200">
-          {isEnglish ? 'What this dossier is for' : '이 페이지의 용도'}
-        </h2>
-        <ul className="text-sm text-ink-400 space-y-2 leading-relaxed list-disc pl-5">
+      <section className="doc-section">
+        <h2 className="section-title mb-3">{isEnglish ? 'Reading the dossier' : '자료집 읽는 법'}</h2>
+        <ul className="list-disc space-y-2 pl-5 text-readable text-ink-300">
           <li>
             {isEnglish
-              ? 'Start from the statute permalink, then open each pattern’s primary sources (EUR-Lex, UNESCO, OECD, law.go.kr).'
-              : '법령 퍼머링크에서 시작한 뒤 각 패턴의 1차 출처(EUR-Lex, UNESCO, OECD, law.go.kr)를 여세요.'}
+              ? 'Start from the statute, then open each pattern’s primary sources on EUR-Lex, UNESCO, OECD or law.go.kr.'
+              : '법령에서 시작한 뒤 각 패턴의 1차 출처(EUR-Lex, UNESCO, OECD, law.go.kr)를 여세요.'}
           </li>
           <li>
             {isEnglish
-              ? 'Compare evidence tiers before quoting. Prefer Tier A/B when writing; treat Tier C as a lead, not a finding.'
-              : '인용 전에 증거 등급을 비교하세요. 글에는 A/B를 우선하고, C는 단서가 아닌 본론으로 쓰지 마세요.'}
+              ? 'Compare evidence tiers before quoting. Tiers A and B can support a finding. Tier C is a lead.'
+              : '인용 전에 증거 등급을 비교하세요. A·B등급은 근거로 쓸 수 있고 C등급은 단서입니다.'}
           </li>
           <li>
             {isEnglish
-              ? 'High-impact classification, FRIA-style duties, and local-representative rules are highlighted because they recur across EU AI Act ↔ Korea Act dyads — still not causal proof.'
-              : '고영향 분류·기본권 영향평가·국내 대리인 규칙은 EU AI법↔한국법 쌍에서 자주 보이지만, 여전히 인과 증명은 아닙니다.'}
+              ? 'High-impact classification, fundamental-rights impact assessment and local-representative rules come first because they recur in both the EU AI Act and the Korean act.'
+              : '고영향 분류·기본권 영향평가·국내 대리인 규칙은 EU AI법과 한국법 양쪽에 반복해서 나타나므로 먼저 배치했습니다.'}
+          </li>
+          <li>
+            {isEnglish
+              ? 'Shared wording does not prove coordination. Parallel drafting, policy learning and coincidence remain possible explanations.'
+              : '표현이 비슷하다고 해서 공조가 증명되지는 않습니다. 병행 입안·정책 학습·우연도 가능한 설명입니다.'}
           </li>
         </ul>
       </section>
 
-      <section>
-        <div className="flex items-baseline justify-between gap-3 mb-3">
-          <h2 className="text-sm font-semibold text-ink-200">
-            {isEnglish ? 'Related echo patterns' : '관련 에코 패턴'}
-          </h2>
-          <span className="text-[11px] font-mono text-ink-500">
-            {loading ? '…' : `${related.length} ${isEnglish ? 'patterns' : '건'}`}
-          </span>
-        </div>
-
-        <div className="space-y-2">
+      <section className="doc-section">
+        <h2 className="section-title">{isEnglish ? 'Related patterns' : '관련 패턴'}</h2>
+        <p className="mb-4 text-sm text-ink-500">
+          {loading ? (isEnglish ? 'Loading patterns…' : '불러오는 중…') : `${related.length} ${isEnglish ? 'patterns' : '건'}`}
+        </p>
+        <ul className="ruled">
           {related.map((p) => (
-            <Link
-              key={p.id}
-              href={`/pattern/${p.id}`}
-              className="block surface p-4 hover:border-signal-primary/25 transition-colors group"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                    <TierBadge tier={p.confidenceTier} />
-                    <span className="text-[10px] font-mono uppercase text-ink-600">{p.echoCategory}</span>
-                    {isAiBasicActSource(p.koreanSource) && (
-                      <span className="text-[10px] font-mono text-signal-secondary">lsId 014820</span>
-                    )}
-                  </div>
-                  <h3 className="text-sm font-semibold text-ink-100 group-hover:text-signal-primary leading-snug">
-                    {p.echoTitle || p.topic}
-                  </h3>
-                  {p.matchedConcepts?.[0] && (
-                    <p className="mt-2 text-[12px] text-ink-500 leading-snug line-clamp-2">
-                      <span className="text-ink-600 font-mono mr-1">{isEnglish ? 'matched' : '매칭'}</span>
-                      {p.matchedConcepts[0].global} → {p.matchedConcepts[0].korean}
-                    </p>
-                  )}
-                </div>
-                <ExternalLink className="w-3.5 h-3.5 text-ink-700 group-hover:text-signal-primary shrink-0 mt-1" />
-              </div>
-            </Link>
+            <li key={p.id} className="py-3">
+              <Link href={`/pattern/${p.id}`} className="font-medium leading-snug text-ink-100 hover:underline underline-offset-4">
+                {p.echoTitle || p.topic}
+              </Link>
+              <p className="mt-0.5 flex flex-wrap gap-x-4 text-sm text-ink-500">
+                <TierBadge tier={p.confidenceTier} showLabel />
+                <span>{echoCategoryLabel(p.echoCategory, isEnglish)}</span>
+                {isAiBasicActSource(p.koreanSource) && <span>{isEnglish ? 'Cites the act directly' : '법령 직접 인용'}</span>}
+              </p>
+              {p.matchedConcepts?.[0] && (
+                <p className="mt-0.5 text-sm text-ink-400">
+                  {p.matchedConcepts[0].global} → {p.matchedConcepts[0].korean}
+                </p>
+              )}
+            </li>
           ))}
-          {!loading && related.length === 0 && (
-            <p className="text-sm text-ink-500">{isEnglish ? 'No related patterns loaded.' : '관련 패턴이 없습니다.'}</p>
-          )}
-        </div>
+        </ul>
+        {!loading && related.length === 0 && (
+          <p className="text-sm text-ink-500">{isEnglish ? 'No related patterns loaded.' : '관련 패턴이 없습니다.'}</p>
+        )}
       </section>
+
+      <EpistemicBanner />
     </TrustPageLayout>
   );
 }

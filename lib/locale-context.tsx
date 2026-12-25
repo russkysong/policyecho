@@ -28,7 +28,7 @@ const LocaleContext = createContext<LocaleContextValue | null>(null);
 export function LocaleProvider({ children }: { children: ReactNode }) {
   // English-only mode: the Korean ('bilingual') UI is hidden for now. To re-enable,
   // set the default back to 'bilingual', allow 'bilingual' in the effect below, and
-  // re-add <LanguageToggle /> in TopBar.
+  // re-add <LanguageToggle /> in SiteHeader.
   const [locale, setLocaleState] = useState<AppLocale>('english');
 
   useEffect(() => {

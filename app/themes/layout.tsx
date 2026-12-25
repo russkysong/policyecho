@@ -1,10 +1,8 @@
 import type { Metadata } from 'next';
 
-// page.tsx is a client component, so route metadata lives in this layout.
 export const metadata: Metadata = {
-  title: 'Themes | PolicyEcho',
-  description:
-    'Thematic clusters of echo patterns — semantically grouped governance agendas showing which policy families echo into Korean law together.',
+  title: 'Moved | PolicyEcho',
+  robots: { index: false },
 };
 
 export default function ThemesLayout({ children }: { children: React.ReactNode }) {

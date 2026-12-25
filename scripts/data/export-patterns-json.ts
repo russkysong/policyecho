@@ -15,6 +15,7 @@ import fs from 'fs';
 import path from 'path';
 
 import { enrichedPatterns } from '@/lib/pattern-enrichment';
+import { DICTIONARY_PAGES } from '@/lib/navigation';
 import { calculateEchoStrength } from '@/lib/pattern-relationships';
 import { buildPatternLawMappings, getUniqueLaws, getLawStats } from '@/lib/korean-law-explorer-build';
 
@@ -169,7 +170,7 @@ console.log(`Wrote ${rel(lawMappingsPath)} with ${lawMappings.length} mappings, 
 // Generated here (runs on every build) so it always covers the full corpus —
 // the previous hand-written public/sitemap.xml froze at 104 pattern pages.
 const SITE = 'https://policyecho.russkysong.com';
-const staticRoutes = ['', '/tracker', '/diffusion', '/ledger', '/forecast', '/themes', '/lexicon', '/ask', '/laws'];
+const staticRoutes = ['', '/tracker', '/diffusion', '/ledger', '/forecast', '/themes', '/lexicon', ...DICTIONARY_PAGES.map(p => p.href), '/ask', '/laws'];
 const sitemapUrls = [
   ...staticRoutes.map(r => `${SITE}${r}`),
   ...enrichedPatterns.map(p => `${SITE}/pattern/${p.id}`),

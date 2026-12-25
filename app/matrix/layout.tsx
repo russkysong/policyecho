@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 
-// The matrix now lives on the dashboard (/#matrix); this route is a redirect stub.
+// The matrix now lives on the home page (/#matrix); this route is a redirect stub.
 export const metadata: Metadata = {
-  title: 'Moved to dashboard | PolicyEcho',
+  title: 'Moved to the home page | PolicyEcho',
   robots: { index: false },
 };
 

@@ -1,15 +1,5 @@
-import type { Metadata } from 'next';
-import CiteContent from './CiteContent';
+import { RouteRedirect } from '@/components/RouteRedirect';
 
-export const metadata: Metadata = {
-  title: 'Cite | PolicyEcho',
-  description: 'Recommended citation and BibTeX for PolicyEcho and individual echo patterns.',
-  openGraph: {
-    title: 'Cite | PolicyEcho',
-    description: 'Recommended citation and BibTeX for PolicyEcho and individual echo patterns.',
-  },
-};
-
-export default function CitePage() {
-  return <CiteContent />;
+export default function CiteRedirect() {
+  return <RouteRedirect to="/methodology#cite" />;
 }

@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from 'react';
 
-/* Circled numbers pair each matched concept across the two languages. */
-const PAIR_MARKS = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'];
+/** Raised letters pair each matched concept across the two languages. */
+export const pairLetter = (i: number) => String.fromCharCode(97 + (i % 26));
 
 /* Korean josa (particles) attach to nouns with no space — "상장사" appears as
    "상장사에". Allow a short run of them between/after concept words so an
@@ -49,9 +49,9 @@ function effectiveRegex(term: string, text: string): RegExp | null {
   return null;
 }
 
-/** Highlight matched concepts on one side and tag with circled pair numbers.
+/** Highlight matched concepts on one side and tag with its pair letter.
    Each concept is highlighted at most once (its earliest occurrence), so the
-   ①②③ pairing stays one-to-one and common tokens don't spray marks. */
+   pairing stays one-to-one and common tokens don't spray marks. */
 export function highlightPaired(
   text: string,
   concepts: { global: string; korean: string }[],
@@ -87,8 +87,8 @@ export function highlightPaired(
     if (best.start > pos) nodes.push(<Fragment key={`t${pos}`}>{text.slice(pos, best.start)}</Fragment>);
     nodes.push(
       <mark key={`m${best.start}`} className={cls}>
-        {best.text}
-        <sup className="ml-0.5 text-[0.6em] font-bold opacity-70">{PAIR_MARKS[best.index] ?? ''}</sup>
+        <span>{best.text}</span>
+        <sup>{pairLetter(best.index)}</sup>
       </mark>,
     );
     pos = best.end;
