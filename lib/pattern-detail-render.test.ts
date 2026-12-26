@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import EchoEvidenceBriefSSR from '@/components/EchoEvidenceBriefSSR';
 import PatternDetailClient from '@/app/pattern/[id]/PatternDetailClient';
-import { getEnrichedPattern } from '@/lib/pattern-enrichment';
+import { archivedSnapshot, getEnrichedPattern } from '@/lib/pattern-enrichment';
 import { buildEchoEvidenceBrief } from '@/lib/echo-evidence-brief';
 import { calculateEchoStrength } from '@/lib/pattern-relationships';
 import { LocaleProvider } from '@/lib/locale-context';
@@ -23,6 +23,21 @@ describe('pattern detail render (real EnrichedPattern)', () => {
     expect(within(globalGroup).getByRole('link', { name: /WHO Recommendations/ })).toBeInTheDocument();
     expect(within(koreanGroup).queryByRole('link', { name: /WHO Recommendations/ })).not.toBeInTheDocument();
     expect(within(koreanGroup).getByRole('link', { name: /NHRCK recommendation/ })).toBeInTheDocument();
+  });
+  it.each([['un-crc-1', 'A'], ['cedaw-gender-1', 'A'], ['imo-ghg-shipping-1', 'C']])('shows the grade of %s, which has matched wording but no similarity score', (id, tier) => {
+    const pattern = getEnrichedPattern(id)!;
+    expect(pattern.confidenceTier).toBe(tier);
+    const { container } = render(withLocale(createElement(PatternDetailClient, { id, pattern })));
+    expect(container.textContent).toContain(`Tier ${tier}`);
+    expect(container.textContent).not.toContain('Not yet graded');
+  });
+  it('links the CEDAW pattern to the Framework Act on Gender Equality and its archived copy', () => {
+    const pattern = getEnrichedPattern('cedaw-gender-1')!;
+    const { container } = render(withLocale(createElement(PatternDetailClient, { id: pattern.id, pattern })));
+    const links = [...container.querySelectorAll('a')].map((a) => decodeURIComponent(a.getAttribute('href') ?? ''));
+    expect(links).toContain('https://www.law.go.kr/법령/양성평등기본법');
+    expect(decodeURIComponent(archivedSnapshot(pattern.koreanSource)!)).toMatch(/\/법령\/양성평등기본법$/);
+    expect(links.some((l) => l.includes('정보통신망'))).toBe(false);
   });
   it('EchoEvidenceBriefSSR emits verbatim quotes in static HTML for cbdc-1', () => {
     const pattern = getEnrichedPattern('cbdc-1')!;

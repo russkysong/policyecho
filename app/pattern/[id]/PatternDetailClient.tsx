@@ -287,7 +287,7 @@ export default function PatternDetailClient({
   const timeline = pattern.echoTimeline;
   const origin = (pattern.echoOrigin.length > 0 ? pattern.echoOrigin : pattern.agendaTags).join(', ');
   const tierLabel = (isEnglish ? EVIDENCE_LABELS.tier[pattern.confidenceTier].en : EVIDENCE_LABELS.tier[pattern.confidenceTier].ko).split(' — ')[0];
-  const graded = pattern.confidence > 0;
+  const graded = pattern.confidence > 0 || pattern.matchedConcepts.length > 0;
 
   const recorded = pattern.echoSources.map((src, i) => ({ ...src, side: sourceSide(src, i, pattern.echoOrigin.length) }));
   const sourcesOn = (side: 'global' | 'korean') => {

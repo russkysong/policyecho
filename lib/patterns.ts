@@ -3129,7 +3129,7 @@ export const patterns: Pattern[] = [
     ],
     searchAliases: ['CEDAW to Korean Framework Act on Gender Equality', 'UN women\'s anti-discrimination convention and 양성평등기본법', '여성차별철폐협약 국내 이행 입법', 'gender equality treaty transposition Korea', 'CEDAW Article 2 legislative obligation Korea'],
     globalSource: 'https://www.ohchr.org/en/instruments-mechanisms/instruments/convention-elimination-all-forms-discrimination-against-women',
-    koreanSource: 'https://www.law.go.kr/법령/정보통신망이용촉진및정보보호등에관한법률',
+    koreanSource: 'https://www.law.go.kr/법령/양성평등기본법',
     koreanSourceLabelKo: '국가법령정보센터 · 양성평등기본법 (법률 제12698호)',
     date: '1979 UN adoption (in force 1981) → 1984 Korean ratification → 1995 여성발전기본법 → 2014/2015 양성평등기본법',
     similarityHint: 'treaty ratification → framework statute transposition',
