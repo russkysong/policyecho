@@ -602,11 +602,11 @@ export function HomeContent({ data }: { data: HomeData }) {
             <div className="pt-5">
           <figure className="min-w-0">
             <video data-workflow-preview controls muted loop playsInline preload="none"
-              poster="/media/policy-workflow.jpg" width="960" height="540"
+              poster="/media/policy-workflow.jpg?v=2" width="960" height="960"
               className="block w-full h-auto border border-ink-800"
               aria-label={isEnglish ? 'PolicyEcho walkthrough: open a pattern, inspect evidence, and check primary sources' : 'PolicyEcho 사용 예시: 패턴 열기, 근거 검토, 1차 출처 확인'}>
-              <source src="/media/policy-workflow.mp4" type="video/mp4" />
-              <a href="/media/policy-workflow.mp4">{isEnglish ? 'Watch the walkthrough' : '사용 예시 보기'}</a>
+              <source src="/media/policy-workflow.mp4?v=2" type="video/mp4" />
+              <a href="/media/policy-workflow.mp4?v=2">{isEnglish ? 'Watch the walkthrough' : '사용 예시 보기'}</a>
             </video>
             <figcaption className="mt-2 text-sm text-ink-500">
               {isEnglish ? 'Walkthrough: opening a pattern, reading its evidence, and checking the primary sources.' : '사용 예시: 패턴을 열고, 근거를 읽고, 1차 출처를 확인합니다.'}
