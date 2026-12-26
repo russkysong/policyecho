@@ -1,0 +1,105 @@
+name: Check and publish
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'russkysong/policyecho' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - name: Check that every secret is set
+        env:
+          HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+          HAS_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+          HAS_POSTHOG: ${{ secrets.POSTHOG_KEY != '' }}
+        run: |
+          missing=0
+          [ "$HAS_TOKEN" = true ] || { echo "::error::The secret CLOUDFLARE_API_TOKEN is missing."; missing=1; }
+          [ "$HAS_ACCOUNT" = true ] || { echo "::error::The secret CLOUDFLARE_ACCOUNT_ID is missing."; missing=1; }
+          [ "$HAS_POSTHOG" = true ] || { echo "::error::The secret POSTHOG_KEY is missing. Without it, counting would stop."; missing=1; }
+          exit "$missing"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - run: npm ci
+      - run: npm run type-check
+      - run: npm run lint
+      - run: npm test -- --testTimeout=60000
+      - run: npm run check-data
+      - run: npm run verify-source-shapes
+      - run: npm run security
+
+      - name: Build
+        env:
+          NEXT_PUBLIC_POSTHOG_KEY: ${{ secrets.POSTHOG_KEY }}
+          CF_PAGES_COMMIT_SHA: ${{ github.sha }}
+        # Google Fonts now and then answers with addresses the build cannot read.
+        run: |
+          for attempt in 1 2 3; do
+            npm run build:static && exit 0
+            echo "Build attempt $attempt failed."
+            sleep 30
+          done
+          exit 1
+
+      - name: Check that the build changed no tracked file
+        run: |
+          git diff --exit-code --stat || {
+            echo "::error::The build changed tracked files. Run npm run export-patterns and commit the result."
+            exit 1
+          }
+
+      - name: Check the built site
+        env:
+          NEXT_PUBLIC_POSTHOG_KEY: ${{ secrets.POSTHOG_KEY }}
+        run: node scripts/deploy/check-build.mjs
+
+      - name: Note the version that is live now
+        id: before
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          id=$(node scripts/deploy/pages-deployment.mjs current)
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
+      - name: Publish
+        id: publish
+        timeout-minutes: 10
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --no-install wrangler pages deploy out --project-name policyecho --branch main --commit-hash "$GITHUB_SHA"
+
+      - name: Check the live site
+        timeout-minutes: 8
+        run: node scripts/deploy/check-live.mjs "$GITHUB_SHA"
+
+      # The run stays marked as failed after this step.
+      - name: Put the previous version back
+        if: (failure() || cancelled()) && steps.before.outputs.id != '' && steps.publish.outcome != 'skipped'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PREVIOUS: ${{ steps.before.outputs.id }}
+        run: node scripts/deploy/pages-deployment.mjs rollback "$PREVIOUS"

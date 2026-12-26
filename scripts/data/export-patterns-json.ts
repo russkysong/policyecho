@@ -10,10 +10,10 @@
  *   data/patterns-export.json
  */
 
-import { execFileSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 
+import { contentDigest, resolveContentDate, type ContentDate } from '@/lib/content-date';
 import { enrichedPatterns } from '@/lib/pattern-enrichment';
 import { DICTIONARY_PAGES } from '@/lib/navigation';
 import { calculateEchoStrength } from '@/lib/pattern-relationships';
@@ -175,24 +175,15 @@ const sitemapUrls = [
   ...staticRoutes.map(r => `${SITE}${r}`),
   ...enrichedPatterns.map(p => `${SITE}/pattern/${p.id}`),
 ];
-// <lastmod>: the date of the last commit that changed the pattern data, so the
-// value only moves when the records do (not on every build). Omitted when git
-// history is unavailable.
-function dataLastModified(): string | null {
-  try {
-    const out = execFileSync(
-      'git',
-      ['log', '-1', '--format=%cs', '--', 'lib/patterns.ts', 'app/lib/echoPatterns.ts', 'data/'],
-      { encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'] },
-    ).trim();
-    return /^\d{4}-\d{2}-\d{2}$/.test(out) ? out : null;
-  } catch {
-    return null;
-  }
-}
-const lastmod = dataLastModified();
+// <lastmod> moves only when the pattern content does. Reading it from git would
+// give a different date in a shallow clone, or after a commit that only reformats data.
+const contentDatePath = path.join(outDir, 'content-date.json');
+const recordedDate = JSON.parse(fs.readFileSync(contentDatePath, 'utf-8')) as ContentDate;
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date());
+const contentDate = resolveContentDate(recordedDate, contentDigest(enrichedPatterns), today);
+fs.writeFileSync(contentDatePath, `${JSON.stringify(contentDate, null, 2)}\n`, 'utf-8');
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${
-  sitemapUrls.map(u => `  <url><loc>${u}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}</url>`).join('\n')
+  sitemapUrls.map(u => `  <url><loc>${u}</loc><lastmod>${contentDate.date}</lastmod></url>`).join('\n')
 }\n</urlset>\n`;
 const sitemapPath = path.join(publicDir, 'sitemap.xml');
 fs.writeFileSync(sitemapPath, sitemap, 'utf-8');
