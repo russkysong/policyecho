@@ -6,6 +6,7 @@ import { Providers } from '@/components/Providers';
 import { AppShell } from '@/components/AppShell';
 import { HtmlLang } from '@/components/HtmlLang';
 import './globals.css';
+import { OG_IMAGE } from '@/lib/og-image';
 
 const stix = STIX_Two_Text({
   subsets: ['latin'],
@@ -32,13 +33,13 @@ export const metadata: Metadata = {
     title: 'PolicyEcho',
     description: 'How global governance agendas show up in Korean law: 572 echo patterns, each linked to primary sources.',
     type: 'website',
-    images: [{ url: '/og.png', width: 1200, height: 630, alt: 'PolicyEcho' }],
+    images: [OG_IMAGE],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'PolicyEcho',
     description: 'How global governance agendas show up in Korean law: 572 echo patterns, each linked to primary sources.',
-    images: ['/og.png'],
+    images: [OG_IMAGE.url],
   },
   verification: {
     google: 'sLnJFJWsGQRFR6Nopx1Qdkc7K1fflX_CfF9jTATCfhA',

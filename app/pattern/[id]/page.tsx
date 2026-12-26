@@ -8,6 +8,7 @@ import { generatePatternMarkdown } from '@/lib/export-utils';
 import EchoEvidenceBriefSSR from '@/components/EchoEvidenceBriefSSR';
 import PatternDetailClient, { type NextPattern, type RelatedDisplay, type RelatedDyadic, type SemanticNeighborDisplay } from './PatternDetailClient';
 import draftPatterns from '@/stages/01_discovery/output/draft_patterns.json';
+import { OG_IMAGE } from '@/lib/og-image';
 
 // verificationNotes only exist in the discovery-stage draft artifact; joined
 // here at build time so only this pattern's notes reach the client bundle.
@@ -59,7 +60,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return {
     title,
     description,
-    openGraph: { title, description, type: 'article' },
+    openGraph: { title, description, type: 'article', images: [OG_IMAGE] },
     twitter: { title, description },
   };
 }
