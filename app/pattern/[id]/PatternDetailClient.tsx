@@ -317,12 +317,12 @@ export default function PatternDetailClient({
 
   const scoreGuide = isEnglish
     ? [
-        { term: 'Confidence', def: 'Editorial A–D tier from semantic, temporal and linkage evidence.' },
+        { term: 'Confidence', def: 'A–D grade set by fixed rules from semantic, temporal and linkage evidence.' },
         { term: 'Record completeness', def: 'Metadata completeness. Rewards verified sources, paired links, explicit dates, keyword diversity and origin tags.' },
         { term: 'Vocabulary overlap', def: 'Heuristic score for tokens shared between the global and Korean texts. Reflects loanwords and repeated terms, not meaning across languages.' },
       ]
     : [
-        { term: '신뢰도', def: '의미·시점·연결 증거에 기반한 편집 등급(A–D).' },
+        { term: '신뢰도', def: '의미·시점·연결 증거에 고정된 규칙을 적용해 정한 등급(A–D).' },
         { term: '기록 충실도', def: '메타데이터 완성도 점수. 검증된 출처, 쌍 링크, 명시적 날짜, 키워드 다양성, 기원 태그를 반영합니다.' },
         { term: '어휘 중복도', def: '글로벌·한국 텍스트 간 공유 토큰을 측정하는 경험적 점수. 외래어와 반복 용어를 반영하며, 언어 간 의미는 측정하지 않습니다.' },
       ];

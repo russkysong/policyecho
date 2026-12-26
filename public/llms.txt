@@ -5,7 +5,7 @@
 Live site: https://policyecho.russkysong.com/
 Source code: https://github.com/russkysong/policyecho
 
-PolicyEcho is a curated bilingual (EN/KO) tracker of soft-law → Korean-law echo patterns. Each pattern links global instruments to Korean statutes, agencies, or courts and scores evidence across linguistic, temporal, and linkage dimensions. It is not a complete legal database and not a claim of causal influence unless mechanistic evidence is shown.
+PolicyEcho is a bilingual (EN/KO) tracker of soft-law → Korean-law echo patterns. Each pattern links global instruments to Korean statutes, agencies, or courts and scores evidence across linguistic, temporal, and linkage dimensions. Patterns are found and drafted with AI, and fixed rules set the A-D grade. It is not a complete legal database and not a claim of causal influence unless mechanistic evidence is shown.
 
 ## Key pages
 

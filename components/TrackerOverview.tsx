@@ -297,7 +297,7 @@ export default function TrackerOverview({ onBrowse }: { onBrowse: (category: str
     { label: isEnglish ? 'Tier A, strongest evidence' : 'A등급, 가장 강한 증거', value: count(p => p.confidenceTier === 'A') },
     {
       label: isEnglish ? 'With an agenda arc' : '의제 경로 포함',
-      note: isEnglish ? `${curated} curated, ${structured} structured.` : `큐레이션 ${curated}, 구조화 ${structured}.`,
+      note: isEnglish ? `${curated} recorded for the pattern, ${structured} built from its other fields.` : `패턴별로 기록 ${curated}, 다른 항목으로 구성 ${structured}.`,
       value: count(p => Boolean(p.purpose)),
     },
   ];

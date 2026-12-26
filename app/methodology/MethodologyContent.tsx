@@ -72,7 +72,7 @@ export default function MethodologyContent({ stats }: { stats: GradeStats }) {
         <Test
           n={1}
           name="The wording"
-          checks="Do the two texts use matching terms? Three or more matched terms, or a high match score, count as strong; one or two count as moderate. The matched terms are listed on every pattern page, paired by letter."
+          checks="Do the two texts use matching terms? Three or more matched terms, or a high match score, count as strong; one or two count as moderate. The matched terms are listed on every pattern page, paired by letter. Patterns are found and drafted with AI, and AI helped to set these terms and scores."
           limit="Matching words can come from a shared technical vocabulary, a common source, or translation habits. Wording alone never raises a pattern above tier C."
         />
         <Test

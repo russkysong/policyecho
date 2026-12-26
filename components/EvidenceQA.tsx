@@ -73,8 +73,8 @@ export default function EvidenceQA({ pattern, verificationNotes, globalArchived,
       <h2 className="section-title mb-1">{isEnglish ? 'Questions about this evidence' : '증거에 대한 질문'}</h2>
       <p className="text-sm text-ink-500 mb-5 leading-relaxed">
         {isEnglish
-          ? 'Answers are taken directly from this record’s curated fields. Nothing is generated.'
-          : '답변은 이 레코드의 큐레이션된 필드에서 직접 렌더링됩니다 — 생성된 내용이 없습니다.'}
+          ? 'Answers are taken directly from this record’s fields. Nothing is generated.'
+          : '답변은 이 기록의 항목을 그대로 보여 줍니다. 새로 생성한 내용은 없습니다.'}
       </p>
 
       <div className="flex flex-wrap gap-x-6 gap-y-1 mb-5 border-b border-ink-800">
@@ -116,7 +116,7 @@ export default function EvidenceQA({ pattern, verificationNotes, globalArchived,
               ))}
             </p>
           ) : (
-            <p className="text-ink-500">{isEnglish ? 'No curated concept matches recorded yet.' : '아직 큐레이션된 개념 매칭이 없습니다.'}</p>
+            <p className="text-ink-500">{isEnglish ? 'No matched terms recorded yet.' : '아직 기록된 일치 용어가 없습니다.'}</p>
           )}
           {semantic.score > 0 && (
             <p className="text-ink-500">
@@ -289,8 +289,8 @@ export default function EvidenceQA({ pattern, verificationNotes, globalArchived,
           {pattern.confidence > 0 && !pattern.echoData?.evidence_scorecard && (
             <p className="text-ink-500">
               {isEnglish
-                ? `Editorial confidence ${pattern.confidence}% — judgment informed by the scorecard, not a measurement.`
-                : `편집 신뢰도 ${pattern.confidence}% — 스코어카드를 반영한 판단이며 측정값이 아닙니다.`}
+                ? `Recorded match score: ${pattern.confidence} out of 100. The grading rules read this score. It is a judgment, not a measurement.`
+                : `기록된 일치 점수: 100점 만점에 ${pattern.confidence}점. 등급 규칙이 이 점수를 읽습니다. 판단에 따른 점수이며 측정값이 아닙니다.`}
             </p>
           )}
         </AnswerBlock>
