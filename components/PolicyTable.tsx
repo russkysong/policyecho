@@ -10,6 +10,7 @@ import { ECHO_CATEGORIES, archivedSnapshot, echoCategoryLabel } from '@/lib/echo
 import TierBadge from '@/components/TierBadge';
 import { EmptyState } from '@/components/EmptyState';
 import { triggerDownload } from '@/lib/download';
+import { countUse } from '@/lib/usage-counts';
 import { PatternKeywordIndex } from '@/lib/pattern-keyword-search';
 import { highlightQuery } from '@/lib/highlight-query';
 import { ListSkeleton } from '@/components/SkeletonCard';
@@ -157,6 +158,7 @@ export function PolicyTable({ seedQuery, seedCategory, laws = [] }: PolicyTableP
             const { exportPatternsCsv } = await import('@/lib/export-utils');
             const csv = exportPatternsCsv(isEnglish);
             triggerDownload('policyecho-patterns.csv', csv, 'text/csv;charset=utf-8;');
+            countUse('file_saved', { kind: 'csv' });
           }}
           className="btn btn-secondary"
         >

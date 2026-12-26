@@ -1,4 +1,5 @@
 import { SOURCE_REPO } from '@/lib/source-repo';
+import { COUNTS_ON } from '@/lib/usage-counts';
 
 const LINKS = [
   { href: 'https://russkysong.com/', label: 'russkysong.com' },
@@ -21,7 +22,11 @@ export function SiteFooter() {
           <a href="mailto:admin@russkysong.com" className={linkClass}>admin@russkysong.com</a>
         </div>
         <div className="flex flex-wrap gap-x-6 gap-y-2">
-          <span>No cookies. Cookie-free Cloudflare Web Analytics.</span>
+          <span>
+            {COUNTS_ON
+              ? 'No cookies. Visits are counted with Cloudflare Web Analytics, and feature use with PostHog.'
+              : 'No cookies. Cookie-free Cloudflare Web Analytics.'}
+          </span>
           <span>© 2026 russkysong · MIT</span>
         </div>
       </div>

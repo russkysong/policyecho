@@ -7,6 +7,7 @@ import { useLocale } from '@/lib/locale-context';
 import type { EnrichedPattern } from '@/lib/pattern-enrichment';
 import { agendaLexicon } from '@/lib/agendaLexicon';
 import { triggerDownload } from '@/lib/download';
+import { countUse } from '@/lib/usage-counts';
 import EvidenceQA from '@/components/EvidenceQA';
 import LinkageEvidence, { hasLinkage } from '@/components/LinkageEvidence';
 import DiffusionArrow from '@/components/DiffusionArrow';
@@ -471,7 +472,9 @@ export default function PatternDetailClient({
           <button
             onClick={() => {
               const md = isEnglish ? markdownEn : markdownKo;
-              if (md) triggerDownload(`policyecho-${id}.md`, md, 'text/markdown');
+              if (!md) return;
+              triggerDownload(`policyecho-${id}.md`, md, 'text/markdown');
+              countUse('file_saved', { kind: 'md' });
             }}
             className="btn btn-secondary"
           >

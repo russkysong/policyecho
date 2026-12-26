@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { patternCitation, siteCitation, type Citation } from '@/lib/citation';
+import { countUse } from '@/lib/usage-counts';
 
 function CopyBlock({ label, text }: { label: string; text: string }) {
   const [done, setDone] = useState(false);
@@ -16,6 +17,7 @@ function CopyBlock({ label, text }: { label: string; text: string }) {
             try {
               await navigator.clipboard.writeText(text);
               setDone(true);
+              countUse('citation_copied', {});
               window.setTimeout(() => setDone(false), 1600);
             } catch {
               setDone(false);

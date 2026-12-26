@@ -4,6 +4,7 @@ import { Suspense, type ReactNode } from 'react';
 import { PatternsSwitch, PhoneNav, SiteHeader, SiteHeaderFallback } from './SiteHeader';
 import { SiteFooter } from './SiteFooter';
 import { KeyboardShortcuts } from './KeyboardShortcuts';
+import { UsageCounts } from './UsageCounts';
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (
@@ -18,6 +19,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
       <PhoneNav />
       <KeyboardShortcuts />
+      <UsageCounts />
     </div>
   );
 }

@@ -161,6 +161,8 @@ npm run export-patterns && npm run check-data
 
 None are required. The site is a static export (`output: 'export'` in `next.config.ts`) and makes no server calls at request time.
 
+`NEXT_PUBLIC_POSTHOG_KEY` (optional) turns on anonymous usage counts through PostHog's US servers. `lib/usage-counts.ts` lists everything that can be sent: a search was used, a source was opened (site name only), a file was saved, a citation was copied. Search words are never sent, nothing is stored in the browser, and visitors with Global Privacy Control or Do Not Track are not counted. Without the key, nothing is sent.
+
 ## Contributing
 
 Every pattern needs:
