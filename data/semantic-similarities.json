@@ -1267,13 +1267,7 @@
       "rawCosine": 0.782,
       "method": "multilingual-embedding",
       "model": "intfloat/multilingual-e5-small",
-      "alignedSentences": [
-        {
-          "global": "Should is not a flat duty.",
-          "korean": "표시하여야 한다는 말은 의무이다.",
-          "similarity": 0.823
-        }
-      ],
+      "alignedSentences": [],
       "score": 41
     },
     {
@@ -1305,8 +1299,8 @@
       "model": "intfloat/multilingual-e5-small",
       "alignedSentences": [
         {
-          "global": "The stored page is a WHO activity page on palliative care, not the Global Atlas and not resolution WHA67.19.",
-          "korean": "저장된 페이지는 호스피스·연명의료결정법이 아니라 의료법이다.",
+          "global": "The page is a WHO activity page on palliative care, not the Global Atlas and not resolution WHA67.19.",
+          "korean": "출처 페이지는 호스피스·연명의료결정법이 아니라 의료법이다.",
           "similarity": 0.826
         }
       ],
@@ -1861,8 +1855,8 @@
       "model": "intfloat/multilingual-e5-small",
       "alignedSentences": [
         {
-          "global": "The stored page is the Stockholm Convention page on persistent organic pollutants, not the Minamata Convention.",
-          "korean": "저장된 페이지는 환경보건법이다.",
+          "global": "The page is the Stockholm Convention page on persistent organic pollutants, not the Minamata Convention.",
+          "korean": "출처 페이지는 환경보건법이다.",
           "similarity": 0.824
         }
       ],
@@ -3053,13 +3047,7 @@
       "rawCosine": 0.8133,
       "method": "multilingual-embedding",
       "model": "intfloat/multilingual-e5-small",
-      "alignedSentences": [
-        {
-          "global": "Should stays should.",
-          "korean": "노력하여야 한다는 말은 노력이다.",
-          "similarity": 0.835
-        }
-      ],
+      "alignedSentences": [],
       "score": 59
     },
     {
@@ -4020,7 +4008,7 @@
       "model": "intfloat/multilingual-e5-small",
       "alignedSentences": [
         {
-          "global": "The stored page says the 2027 Code and International Standards were approved on 5 December in Busan and will come into force on 1 January 2027.",
+          "global": "The page says the 2027 Code and International Standards were approved on 5 December in Busan and will come into force on 1 January 2027.",
           "korean": "2027년 규약의 발효는 없다.",
           "similarity": 0.834
         }
@@ -4703,7 +4691,7 @@
           "similarity": 0.83
         },
         {
-          "global": "The stored page says IEC 60601-1-11:2015 applies to basic safety and essential performance of medical electrical equipment used in the home, and that this second edition replaces the 2010 edition.",
+          "global": "The page says IEC 60601-1-11:2015 applies to basic safety and essential performance of medical electrical equipment used in the home, and that this second edition replaces the 2010 edition.",
           "korean": "IEC 60601을 밝히지는 않는다.",
           "similarity": 0.827
         }
@@ -5184,13 +5172,7 @@
       "rawCosine": 0.8028,
       "method": "multilingual-embedding",
       "model": "intfloat/multilingual-e5-small",
-      "alignedSentences": [
-        {
-          "global": "May require is a permission.",
-          "korean": "할 수 있다는 말은 허가이고, 심문하여야 한다는 말은 그 경우의 의무이다.",
-          "similarity": 0.834
-        }
-      ],
+      "alignedSentences": [],
       "score": 53
     },
     {
