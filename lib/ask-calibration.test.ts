@@ -48,7 +48,7 @@ describe('semantic rescue floor calibration', () => {
   });
 
   it('every real probe is still keyword-weak (floor-gated)', () => {
-    // ponytail: one check per probe — the smallest thing that fails if pattern
+    // One check per probe — the smallest thing that fails if pattern
     // drift promotes a probe to keyword-strong and invalidates the calibration.
     for (const { q } of snapshot.realQueries) {
       const top = retriever.retrieve(q, 1)[0];

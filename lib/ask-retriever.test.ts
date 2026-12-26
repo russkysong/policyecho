@@ -1,8 +1,6 @@
 /**
- * Parity test for the /ask retriever: mirrors the retrieval evals in
- * docs/rag/evalset.seed.jsonl (evaluated against the Python retriever at 19/19
- * rank-1). The injection-fixture eval is excluded — the web corpus is
- * public/patterns-list.json, which carries no untrusted fixture.
+ * Ranking test for the /ask retriever: known questions must return an expected
+ * pattern first, over the published public/patterns-list.json.
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -15,7 +13,7 @@ const records: PatternListItem[] = JSON.parse(
 );
 const retriever = new AskRetriever(records);
 
-// question → any-of expected pattern ids at rank 1 (from evalset.seed.jsonl)
+// question → any-of expected pattern ids at rank 1
 const RETRIEVAL_EVALS: [string, string[]][] = [
   ['Why is the CBDC digital currency pattern cbdc-1 linked to its Korean source?', ['cbdc-1']],
   ['What is weak or unverifiable in the IEA energy regulator pattern?', ['iea-energy-regulator-1']],

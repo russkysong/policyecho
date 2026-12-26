@@ -4,10 +4,6 @@
  *
  * Replaces the old MoLEG Assembly Monitor (legislative notices) with
  * a tool that shows enacted Korean laws that echo global norms.
- *
- * MCP Integration: If a korean-law-mcp server is available, it can
- * provide richer data (full law text, articles, enforcement dates).
- * Fallback: law.go.kr search links (always available, no API key needed).
  */
 
 // ── Types ─────────────────────────────────────────────────────
@@ -215,23 +211,3 @@ export function filterLawsByQuery(
   );
 }
 
-// ── MCP Integration Notes ──────────────────────────────────────
-
-/**
- * MCP Server Integration (korean-law-mcp):
- *
- * If you have the korean-law-mcp server running, you can call its tools
- * to get richer data for each law reference:
- *
- * 1. Search for a law by name → get law ID, full title, enforcement date
- * 2. Get law articles/content by law ID → see specific provisions
- * 3. Get amendment history → track how the law changed over time
- *
- * To integrate:
- * - Install the MCP server: npm install /path/to/korean-law-mcp
- * - Add to your .env.local: KOREAN_LAW_MCP_URL=http://localhost:3001
- * - Call the MCP tools from server-side API routes
- *
- * For now, the explorer prefers curated `lsId` deep-links and `/법령/{name}`
- * permalinks via `stableLawGoKrUrl()`, with search links as the last resort.
- */

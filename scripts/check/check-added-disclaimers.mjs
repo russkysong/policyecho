@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Added-lines disclaimer / lawyer-routing wording check (owner, 2026-10-13).
+// Added-lines disclaimer / lawyer-routing wording check.
 // Diffs `git diff <base>...HEAD` (default base origin/main), looks only at added (+) lines, and exits 1 if any
 // added text contains disclaimer or lawyer-routing wording. Contiguous added lines in a hunk are joined so a
 // phrase split across lines still matches. Soft hyphen (U+00AD) is removed; zero-width chars become a space.
@@ -51,7 +51,7 @@ const PATTERNS = [
   'i\\s+am\\s+not\\s+a\\s+lawyer',
   '\\bnot\\s+a\\s+(?:law\\s+firm|lawyer|attorney)\\b',
   'no\\s+attorney[-\\s]client\\s+relationship',
-  // Shared Rule 24 list reused from the repos' existing no-disclaimer guards (legaldoomscrolling, PolicyEcho, ...).
+  // Same phrases as lib/no-disclaimer-guard.test.ts.
   'for\\s+study\\s+only',
   'study\\s+aids?\\s+only',
   'always\\s+verify\\s+(?:the\\s+|your\\s+|all\\s+|generated\\s+)?outputs?',

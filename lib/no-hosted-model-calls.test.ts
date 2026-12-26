@@ -1,4 +1,4 @@
-/** Guard (2026-10-13): no Claude or Gemini invocation path left in the code. */
+/** Guard: no Claude or Gemini invocation path left in the code. */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';

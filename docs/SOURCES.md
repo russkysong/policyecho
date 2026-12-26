@@ -1,6 +1,6 @@
 # Source QA Table
 
-Last checked: 2026-07-27 — live corpus **509** patterns, **509** `sourceVerified: true`. Fixes this session: CRA `2024/2847`; IEA trio → Wayback korea-2025; IMO sulphur cross-link; A/B + C-tier ministry homepages → law.go.kr statute anchors (homepage-weak A/B/C ≈ 0); family relatedKeywords for Basel/IMDRF/IMF/NATO cyber/BBNJ/Sendai/CRC/IEA; redeployed Cloudflare Pages. Run `npm run verify-sources` for automated HTTP checks (Referer + Accept-Language; **curl** fallback). Exit **0** = no hard **404/5xx**.
+Last full check: 2026-10-21, when the record held 572 patterns. Of 1,042 URLs, 929 opened, 105 refused automated requests (HTTP 403), and one was missing (`https://g20.org/about-g20/`, HTTP 404). Run `npm run verify-sources` for automated HTTP checks (Referer + Accept-Language; **curl** fallback). Exit **0** = no hard **404/5xx**.
 
 
 ## Stable Korean statute links (Law Explorer)
@@ -14,7 +14,7 @@ primary anchors. See `docs/SOURCE_URL_GATING.md`.
 
 | Site | URL | Notes |
 |------|-----|--------|
-| V for Korea | https://vforkorea.com/ | Third-party editorial timeline — **not** endorsed by the dataset. Remove this row if you do not want it documented. |
+| V for Korea | https://vforkorea.com/ | Third-party editorial timeline — **not** endorsed by the dataset. |
 
 **AI Basic Act (ai-1 & fake-news-1 `koreanSource`):** `https://www.law.go.kr/lsInfoP.do?lsId=014820`
 
@@ -80,7 +80,6 @@ Date: YYYY-MM-DD
 - **Korean statute deep links (2026-07-28):** ~40 homepage / org weak anchors remapped to `law.go.kr` 법령 본문 (감염병예방법, 교육기본법, 식품위생법, 저작권법, 은행법, 방위사업법, 우주개발진흥법, 국가표준기본법, 국제조세조정법, 등). Intentional non-statute anchors kept: BOK CBDC pilot, KADA WADA family, CCourt detention, MOFA diplomatic lists, KOMSCO product.
 - **OPCW CWC (2026-07-28):** `opcw-cwc-1` / `opcw-cwc-industry-1` use the official middot title `화학무기ㆍ생물무기의금지와…법률` (not 화학물질관리법). Exact Wayback `20240731075841`.
 - **입법예고 pins:** AI 시행령 `ogLmPp/84360` + `86822`; 특정금융정보법 `ogLmPp/86196` + FSC `no010101/86589`; 은행업감독규정 FSC `noticeId=4124`; 탄소중립기본법 시행령 `ogLmPp/85746`; PCPA bill `2123971/detailRP`.
-- **sourceVerified**: edit in Research Station if you change verification flags after manual review.
 
 ## WAF-blocked global hosts (OECD / OHCHR / Ramsar / UNHCR)
 
@@ -88,7 +87,7 @@ Live HTTP **403** on these hosts is common for bots. Prefer the Wayback snapshot
 
 **Exact vs related archive:** most snapshots capture the live URL itself. The UI shows **related page archive (not this URL)** / **관련 페이지 아카이브 (이 URL 아님)** only when `data/source-archive-match.json` marks a URL `"adjacent"`. Empty map (current default) means every archived chip is an exact capture.
 
-**Build vs weekly backfill:** `npm run build` uses the committed `data/source-archives.json` only (no Internet Archive calls). Refresh via `npm run backfill-archives` or the weekly GitHub Action. Dual-side coverage is enforced by `npm run check-data` (exceptions: `data/source-archive-exceptions.json`).
+**Build vs backfill:** `npm run build` uses the committed `data/source-archives.json` only (no Internet Archive calls). Refresh via `npm run backfill-archives`. Dual-side coverage is enforced by `npm run check-data` (exceptions: `data/source-archive-exceptions.json`).
 
 **2026-07-27 fix:** seven OECD/UNHCR topic hubs had no exact IA capture (and some are live 404/WAF). Pattern primaries were remapped to **stable pages that already have exact Wayback snapshots** (OECD pensions hub, LTC publication, LEGAL-0346 MLI, tax-treaties, LEGAL-0426, OECD biotech hub, UNHCR #IBelong). `source-archive-match.json` is empty again — those patterns show plain **archived**.
 
@@ -107,6 +106,5 @@ Live HTTP **403** on these hosts is common for bots. Prefer the Wayback snapshot
 ## Research pass — 2026-09-13
 
 - Flagship dossier: `/dossier/ai-basic-act` (인공지능기본법 lsId 014820) — evidence tiers + primary sources; links Method/Cite.
-- Discovery `draft_patterns.json` was already fully integrated (349). Added **25** new PASS dyads (`draft_patterns_researchy_2026-09-13.json`) for origin diversity (EU DORA/NIS2/CRA, OECD Pillar Two, FATF Travel Rule, ILO MLC, IMO MARPOL, IAEA Joint Convention, ATT/Ottawa, CRPD OP, Istanbul, GCM, Palermo, EITI, IFRS 17, PSD2, FIDO, Artemis, Cape Town, TRIPS, Paris NDC, Kunming-Montreal, AI Act Art.50 labeling). Corpus **546 → 571**.
-- Quality gate: backfilled `pattern-temporal.json` gaps; listed pending Wayback dual-archives in `data/source-archive-exceptions.json` (local archive backfill — not part of the deployed site).
-- Design critique P1: Tracker fold chrome collapsed; ✓ verified only on Tier A; one compact epistemic banner on Tracker; Home role contrast + Method link.
+- Added **25** new pairs for origin diversity (EU DORA/NIS2/CRA, OECD Pillar Two, FATF Travel Rule, ILO MLC, IMO MARPOL, IAEA Joint Convention, ATT/Ottawa, CRPD OP, Istanbul, GCM, Palermo, EITI, IFRS 17, PSD2, FIDO, Artemis, Cape Town, TRIPS, Paris NDC, Kunming-Montreal, AI Act Art.50 labeling). Corpus **546 → 571**.
+- Quality gate: backfilled `pattern-temporal.json` gaps; listed pending Wayback dual-archives in `data/source-archive-exceptions.json`.

@@ -8,8 +8,7 @@ import { EVIDENCE_LABELS } from '@/lib/confidence-tier';
 import TierBadge from '@/components/TierBadge';
 
 // Templated answers rendered from the record's own fields — no generation, no
-// free-text input, so retrieved text can never act as instructions
-// (mirrors docs/rag/ask.py render()).
+// free-text input, so retrieved text can never act as instructions.
 
 const TIER_LABEL_EN: Record<string, string> = {
   A: 'verified echo', B: 'probable echo', C: 'suggestive similarity', D: 'weak signal',

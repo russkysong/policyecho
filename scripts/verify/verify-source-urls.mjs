@@ -158,7 +158,7 @@ async function check(url, retried = false) {
     }
   }
 
-  // ponytail: retry transient 5xx once — external parliament/agency servers (camara.leg.br,
+  // Retry transient 5xx once — external parliament/agency servers (camara.leg.br,
   // kotsa.or.kr, …) intermittently throw 502/503 under bot-detection then return 200. A
   // persistent 5xx still fails the gate after the retry. 404 is NOT retried (genuinely missing).
   if (!retried && result.kind === 'broken' && out.status >= 500) {

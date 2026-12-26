@@ -1,4 +1,4 @@
-/** Goal deliverable: pilot evidence validation (harness round 6). */
+/** Pilot evidence validation. */
 import { getPilotCitations, longestGlobalQuote, longestKoreanQuote } from '@/lib/pilot-echo-evidence';
 import { PILOT_PATTERN_IDS, type PilotPatternId } from '@/lib/pilot-patterns';
 

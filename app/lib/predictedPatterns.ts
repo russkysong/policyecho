@@ -2,9 +2,7 @@
  * Predicted "not-yet" echoes — governance trends other countries have codified
  * that Korea hasn't yet, but likely will. These are FORECASTS, not confirmed law.
  *
- * Source of truth: stages/01_discovery/output/predicted_patterns.json
- * A build-time copy lives at data/predicted-patterns.json and is imported here so
- * the 25-record set ships as a static module (no runtime fetch).
+ * Source of truth: data/predicted-patterns.json, imported here so the 25-record set ships as a static module (no runtime fetch).
  */
 import predictedPatternsJson from '@/data/predicted-patterns.json';
 

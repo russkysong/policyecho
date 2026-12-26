@@ -2,7 +2,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// The owner, 2026-10-13: no legal-advice / consult-a-lawyer / review disclaimers in shipped copy (patterns use [ ] so the repo-wide guard skips this file).
+// No legal-advice / consult-a-lawyer / review disclaimers in shipped copy (patterns use [ ] so the repo-wide guard skips this file).
 const REVIEW_DISCLAIMER = /not legal[ ]advice|consult (an? |your )?(attorney|lawyer)|attorney[- ]review|lawyer review|법률 ?자문이 아닙니다/i;
 
 function files(dir: string, exts: string[]): string[] {

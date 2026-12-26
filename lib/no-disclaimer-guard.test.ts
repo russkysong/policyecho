@@ -1,9 +1,7 @@
-// No-disclaimer guard (house rules Rule 24, owner, 2026-10-13).
+// No-disclaimer guard.
 // Scans every tracked text file, and the text of every tracked PDF (via pdftotext), for disclaimer-type
 // safeguards in English and Korean. Words may be separated by any whitespace, including line breaks,
-// repeated spaces and no-break spaces. Only two sections are exempt, because they define the ban:
-// AGENTS.md under the exact heading '### Attorney rule' and docs/CONSTITUTION.md under the exact heading
-// '## No-disclaimer rule (absolute, owner, 2026-10-13)'. Patterns use \\s so this file does not match itself.
+// repeated spaces and no-break spaces. Patterns use \\s so this file does not match itself.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -31,20 +29,12 @@ const BANNED = new RegExp([
   String.raw`(?:교육|학습)용으로만`,
   String.raw`변호사(?:와|에게|와의)?\s*(?:상담|문의)`,
 ].join('|'), 'gi');
-const EXEMPT: Record<string, string> = { 'AGENTS.md': '### Attorney rule', 'docs/CONSTITUTION.md': '## No-disclaimer rule (absolute, owner, 2026-10-13)' };
 const TEXT = /\.(?:md|mdx|txt|html?|css|js|mjs|cjs|ts|tsx|jsx|json|jsonc|jsonl|ipynb|vue|svelte|astro|py|toml|ya?ml|sh|tex|svg|xml|csv|webmanifest)$/i;
-const GAP = '\u0000'; // stands in for exempt lines; not whitespace, so no match can span an exempt section
 
 export function hitsIn(rel: string, text: string): string[] {
-  const heading = EXEMPT[rel];
-  let skip = false;
-  const joined = text.split('\n').map((line) => {
-    if (heading !== undefined && line.startsWith('#')) skip = line.trimEnd() === heading;
-    return skip ? GAP : line;
-  }).join('\n');
   const hits: string[] = [];
-  for (const m of joined.matchAll(BANNED)) {
-    const n = joined.slice(0, m.index).split('\n').length;
+  for (const m of text.matchAll(BANNED)) {
+    const n = text.slice(0, m.index).split('\n').length;
     hits.push(`${rel}:${n}: ${m[0].split(/\s+/).join(' ')}`);
   }
   return hits;
@@ -69,7 +59,7 @@ export function scanPdfs(root: string): string[] {
 
 import { describe, expect, it } from 'vitest';
 
-describe('no-disclaimer guard (Rule 24)', () => {
+describe('no-disclaimer guard', () => {
   it('no tracked text file carries a disclaimer-type safeguard', () => {
     expect(scan(process.cwd())).toEqual([]);
   });

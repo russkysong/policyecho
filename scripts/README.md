@@ -3,9 +3,8 @@
 | Folder | Purpose |
 | --- | --- |
 | `verify/` | URL/content/pattern verification |
-| `data/` | Backfill, embeddings, archives, enrichment |
-| `merge/` | Pattern merge / integrate / promote helpers |
-| `eval/` | Autoresearch metric |
+| `data/` | Pattern export, embeddings, themes, archive snapshots |
+| `merge/` | Rebuild the structured agenda arcs |
 | `check/` | Disclaimer guard and allowlists |
 
-Product code: `app/`, `components/`, `lib/`. Ignore this tree unless the task names a script.
+Product code: `app/`, `components/`, `lib/`.

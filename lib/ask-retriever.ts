@@ -1,17 +1,15 @@
 /**
  * Keyword retriever + refusal guards for the site-wide /ask page.
  *
- * Based on docs/rag/retriever.py and the guards in docs/rag/ask.py, with extra
- * weight for exact pattern ID and topic matches.
- * The Python versions remain the evaluated spec (docs/rag/rag_eval.py, 19/19 at
- * rank 1); lib/ask-retriever.test.ts mirrors those evals so this port cannot
- * silently drift. Answers stay templated renders of record fields — no
- * generation — so retrieved text can never act as instructions.
+ * Exact pattern ID and topic matches get extra weight; lib/ask-retriever.test.ts
+ * holds the ranking to a set of known questions. Answers stay templated renders
+ * of record fields — no generation — so retrieved text can never act as
+ * instructions.
  */
 
 import type { PatternListItem } from '@/lib/patterns-list';
 
-// ponytail: low bar for gibberish/off-topic only; policy refusals via guards below
+// Low bar for gibberish/off-topic only; policy refusals via guards below
 export const REFUSAL_THRESHOLD = 0.5;
 
 const STOP = new Set([

@@ -1,9 +1,7 @@
 /**
- * X / Grok discourse discovery leads mapped to pilot patterns.
+ * X discourse discovery leads mapped to pilot patterns.
  * Epistemic rule: discourse validates search keywords and surfaces candidates —
  * NOT confidence-tier evidence. Primary docs only upgrade tiers.
- *
- * Source scan: stages/01_discovery/output/x_discourse_global_agenda_scan.md
  */
 
 export interface DiscourseLead {

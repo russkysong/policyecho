@@ -23,7 +23,7 @@ const VECTORS = new URL('data/pattern-vectors.json', ROOT);
 const SNAPSHOT = new URL('docs/rag/calibration-snapshot.json', ROOT);
 const FLOOR = 0.83; // must match lib/ask-engine.ts SEMANTIC_RESCUE_COSINE
 
-// ponytail: the floor only gates keyword-WEAK queries (keywordStrong is checked
+// The floor only gates keyword-WEAK queries (keywordStrong is checked
 // first in smartAsk), so real probes must score < REFUSAL_THRESHOLD (0.5) on the
 // keyword retriever — otherwise their cosine is irrelevant to the floor. Korean
 // abstract paraphrases are the reliable floor-gated set; English queries naming

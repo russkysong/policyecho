@@ -1,4 +1,4 @@
-/** Goal deliverable: buildEchoEvidenceBrief with ≥100-char quote gate (harness round 5). */
+/** Evidence brief that only uses quotes of 100 characters or more. */
 import type { EnrichedPattern } from '@/lib/pattern-enrichment';
 import { EVIDENCE_LABELS } from '@/lib/confidence-tier';
 import { getPilotCitations, longestGlobalQuote, longestKoreanQuote } from '@/lib/pilot-echo-evidence';

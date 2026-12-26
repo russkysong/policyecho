@@ -6,7 +6,7 @@
  * That is far too many axes to read, so both views collapse them here into a
  * small, stable set of origin families + Korean ministries.
  *
- * ponytail: ordered keyword map, first match wins — not a fuzzy matcher.
+ * Ordered keyword map, first match wins — not a fuzzy matcher.
  * Tune the FAMILY table if a real variant lands in "Other" more than it should;
  * `originFamilyTail()` reports how much is being bucketed away.
  */

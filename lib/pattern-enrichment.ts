@@ -325,7 +325,7 @@ const baseEnriched: EnrichedPattern[] = patterns.map(p => {
   const quotePack = (patternQuoteBank as Record<string, { global: { text: string; ref?: string; url?: string }[]; korean: { text: string; ref?: string; url?: string }[] }>)[p.id]
     ?? (echoData?.id ? (patternQuoteBank as Record<string, { global: { text: string; ref?: string; url?: string }[]; korean: { text: string; ref?: string; url?: string }[] }>)[echoData.id] : undefined);
 
-  // ponytail: echoData.evidence_scorecard is a curated-scorecard escape hatch.
+  // echoData.evidence_scorecard is a curated-scorecard escape hatch.
   // 0 of 546 patterns currently set it, so inferScorecardFromFields is the
   // de-facto single tier path for the whole corpus. If a curated scorecard is
   // ever added upstream, this branch activates automatically — no change here.

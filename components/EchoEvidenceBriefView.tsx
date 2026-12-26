@@ -1,4 +1,4 @@
-/** Goal deliverable: plain-DOM blockquote evidence view (harness round 5). */
+/** Plain-DOM blockquote evidence view. */
 import type { EchoEvidenceBriefContent } from '@/lib/echo-evidence-brief';
 import { EVIDENCE_LABELS } from '@/lib/confidence-tier';
 import { highlightPaired } from '@/lib/highlight-paired';

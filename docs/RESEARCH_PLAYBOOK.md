@@ -183,7 +183,7 @@ Example: cheap/fast NGS (`capability`) → Generation Study / BabySeq-class prog
 
 Wire the arc into `echoPatterns` (`agenda_arc`) and mirror purpose keywords on the `patterns.ts` row (`searchAliases` / `relatedKeywords`). Pattern detail renders it via `AgendaArcView` (Global purpose | Korean purpose | Reasoning echo).
 
-**Coverage mode:** resolve order is **curated** (`echoPatterns.agenda_arc`, [`lib/agenda-arcs-curated-batch.ts`](lib/agenda-arcs-curated-batch.ts), or [`data/agenda-arcs-curated-remainder.json`](data/agenda-arcs-curated-remainder.json)) → **structured** (`data/agenda-arcs-structured.json` via `npm run backfill-agenda-arcs`) → **derived** (live). Missing `koreanPurpose*` on hand-curated arcs is merge-filled at resolve from pattern texts. Capability stages are added only when the pattern’s own text already states that capability.
+**Coverage mode:** resolve order is **curated** (`echoPatterns.agenda_arc`, [`lib/agenda-arcs-curated-batch.ts`](../lib/agenda-arcs-curated-batch.ts), or [`data/agenda-arcs-curated-remainder.json`](../data/agenda-arcs-curated-remainder.json)) → **structured** (`data/agenda-arcs-structured.json` via `npm run backfill-agenda-arcs`) → **derived** (live). Missing `koreanPurpose*` on hand-curated arcs is merge-filled at resolve from pattern texts. Capability stages are added only when the pattern’s own text already states that capability.
 
 
 ---
@@ -193,33 +193,6 @@ Wire the arc into `echoPatterns` (`agenda_arc`) and mirror purpose keywords on t
 1. **URL rot:** Always re-verify URLs from older batches before trusting them.
 2. **Translation drift:** Don't copy-paste machine-translated Korean law text without cross-checking against the official Korean version on `law.go.kr`.
 3. **False causality:** Two events happening close in time ≠ one caused the other. Look for explicit legislative references, committee debate citations, or ministerial press releases acknowledging the global origin.
-4. **Overclaiming Western dominance:** The user explicitly warned: "the non-western origin I don't guess." Only claim a non-Western origin if there is documented evidence (e.g., China's Cybersecurity Law → Korea PIPA amendments) — avoid speculation.
+4. **Overclaiming Western dominance:** Only claim a non-Western origin if there is documented evidence (e.g., China's Cybersecurity Law → Korea PIPA amendments) — avoid speculation.
 5. **Missing the recalibration:** Korea rarely copies global standards verbatim. Note what Korea changed, delayed, or added (e.g., D-SIB buffer delayed, stress capital buffer postponed, AI digital textbooks made optional).
 6. **Skipping the precursor:** A law without the capability / soft-push stage that made it feel “natural” is an incomplete arc.
-
----
-
-## 9. Quick-Start: Add 5 Patterns in 30 Minutes
-
-1. **Pick one institution** from the mapping table above (e.g., ICAO, IAEA, ILO).
-2. **Visit its Korea page** (or global standards page) and find the most recent standard/framework.
-3. **Search `[standard name] Korea law amendment`** on the web.
-4. **Find the Korean ministry press release** or law.go.kr entry.
-5. **Draft the pattern** using the template above — include `agenda_arc` (purpose + ≥1 precursor stage).
-6. **Run `npx tsc --noEmit && npm run test`**.
-7. **Commit**.
-
-Repeat ×5.
-
----
-
-## 10. Future Automation Ideas
-
-- **Scraper:** Weekly scrape of `law.go.kr` for newly promulgated acts containing keywords from the global institution list.
-- **RSS aggregator:** Subscribe to OECD/IMF/WHO RSS feeds, filter for "Korea" or "Republic of Korea."
-- **Ministry bot:** Monitor Korean ministry press release pages for mentions of UN/OECD/IMF/WTO/BIS/WHO.
-- **Academic alert:** Watch KDI/SIGA/KIEP publication feeds for comparative law papers.
-
----
-
-*End of playbook. Maintained by the PolicyEcho maintainers. Update when new institutions or agencies emerge.*
