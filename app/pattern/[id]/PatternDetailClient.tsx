@@ -287,7 +287,7 @@ export default function PatternDetailClient({
   const timeline = pattern.echoTimeline;
   const origin = (pattern.echoOrigin.length > 0 ? pattern.echoOrigin : pattern.agendaTags).join(', ');
   const tierLabel = (isEnglish ? EVIDENCE_LABELS.tier[pattern.confidenceTier].en : EVIDENCE_LABELS.tier[pattern.confidenceTier].ko).split(' — ')[0];
-  const graded = pattern.confidence > 0 || pattern.matchedConcepts.length > 0;
+  const unmatched = pattern.confidenceTier === 'D' && pattern.matchedConcepts.length === 0;
 
   const recorded = pattern.echoSources.map((src, i) => ({ ...src, side: sourceSide(src, i, pattern.echoOrigin.length) }));
   const sourcesOn = (side: 'global' | 'korean') => {
@@ -357,9 +357,9 @@ export default function PatternDetailClient({
           centre={
             <>
               <span className="text-[1.375rem] font-semibold leading-[1.5] text-ink-100">
-                <span className="lg:hidden">{isEnglish ? 'Tier ' : ''}</span>{graded ? pattern.confidenceTier : '–'}
+                <span className="lg:hidden">{isEnglish ? 'Tier ' : ''}</span>{pattern.confidenceTier}
               </span>
-              <span>{graded ? tierLabel : (isEnglish ? 'Not yet graded' : '등급 대기')}</span>
+              <span>{tierLabel}</span>
               <span>{gapLabel(timeline?.lagYears, isEnglish)}</span>
             </>
           }
@@ -435,12 +435,12 @@ export default function PatternDetailClient({
           </div>
         )}
 
-        {!graded && (
+        {unmatched && (
           <Spread className="pt-10" left={
             <p className="text-ink-400">
               {isEnglish
-                ? 'This pattern has been identified and sourced, but its wording has not been matched or graded yet. The source links below work.'
-                : '이 패턴은 식별되고 출처가 확보되었으나 표현 대조와 등급 평가는 아직 이루어지지 않았습니다. 아래 출처 링크는 유효합니다.'}
+                ? 'No matched wording has been recorded for this pattern yet, so it has the lowest grade.'
+                : '이 패턴은 아직 일치하는 표현이 기록되지 않아 가장 낮은 등급입니다.'}
             </p>
           } />
         )}
@@ -507,7 +507,7 @@ export default function PatternDetailClient({
           }
           centre={
             <span className="pt-2 text-[1.375rem] font-semibold text-ink-100 lg:pt-[2.1rem]">
-              <span className="lg:hidden">{isEnglish ? 'Tier ' : ''}</span>{graded ? pattern.confidenceTier : '–'}
+              <span className="lg:hidden">{isEnglish ? 'Tier ' : ''}</span>{pattern.confidenceTier}
             </span>
           }
           right={

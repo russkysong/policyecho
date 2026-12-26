@@ -29,7 +29,13 @@ describe('pattern detail render (real EnrichedPattern)', () => {
     expect(pattern.confidenceTier).toBe(tier);
     const { container } = render(withLocale(createElement(PatternDetailClient, { id, pattern })));
     expect(container.textContent).toContain(`Tier ${tier}`);
-    expect(container.textContent).not.toContain('Not yet graded');
+    expect(container.textContent).not.toContain('No matched wording has been recorded');
+  });
+  it('shows grade D, with the reason, when no wording is matched', () => {
+    const pattern = getEnrichedPattern('un-plastics-1')!;
+    const { container } = render(withLocale(createElement(PatternDetailClient, { id: pattern.id, pattern })));
+    expect(container.textContent).toContain('Tier D');
+    expect(container.textContent).toContain('No matched wording has been recorded');
   });
   it('links the CEDAW pattern to the Framework Act on Gender Equality and its archived copy', () => {
     const pattern = getEnrichedPattern('cedaw-gender-1')!;
